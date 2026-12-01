@@ -17,6 +17,14 @@ jest.mock('../../app/javascript/channels/consumer', () => ({
 }))
 
 describe('OpenAccessVersionController', () => {
+  let application
+
+  const connectController = async () => {
+    application = new Application()
+    application.register('open-access-version', OpenAccessVersionController)
+    await application.start()
+  }
+
   beforeEach(() => {
     jest.useFakeTimers()
     mockUnsubscribe.mockClear()
@@ -77,9 +85,10 @@ describe('OpenAccessVersionController', () => {
         <input data-target="open-access-version.versionMismatched" value="false">
       </div>
 
-      <input id="work_version_publisher_statement">
-      <input id="work_version_work_attributes_embargoed_until">
+      <input id="work_version_publisher_statement" value="Saved statement">
+      <input id="work_version_work_attributes_embargoed_until" value="2027-02-01">
       <select id="work_version_rights">
+        <option value="" selected></option>
         <option value="CC BY">CC BY</option>
       </select>
     `
@@ -90,18 +99,46 @@ describe('OpenAccessVersionController', () => {
         json: () => Promise.resolve({ open_access_version: 'publishedVersion' })
       })
     )
-
-    const application = Application.start()
-    application.register('open-access-version', OpenAccessVersionController)
   })
 
   afterEach(() => {
+    application.stop()
     jest.runOnlyPendingTimers()
     jest.useRealTimers()
   })
 
-  it('autofills fields based on the selected version on connect', () => {
+  it('preserves saved fields on connect and after the version fetch completes', async () => {
+    await connectController()
+    await jest.advanceTimersByTimeAsync(0)
+
+    expect(document.getElementById('work_version_rights').value).toBe('')
+    expect(document.getElementById('work_version_publisher_statement').value).toBe('Saved statement')
+    expect(document.getElementById('work_version_work_attributes_embargoed_until').value).toBe('2027-02-01')
+    expect(document.querySelector('input[value="acceptedVersion"]').checked).toBe(true)
+  })
+
+  it('preserves intentionally blank fields on connect', async () => {
+    document.getElementById('work_version_publisher_statement').value = ''
+    document.getElementById('work_version_work_attributes_embargoed_until').value = ''
+    await connectController()
+
+    expect(document.getElementById('work_version_rights').value).toBe('')
+    expect(document.getElementById('work_version_publisher_statement').value).toBe('')
+    expect(document.getElementById('work_version_work_attributes_embargoed_until').value).toBe('')
+  })
+
+  it('autofills fields when the selected version changes', async () => {
+    await connectController()
+    const published = document.querySelector('input[value="publishedVersion"]')
+    published.checked = true
+    published.dispatchEvent(new Event('change', { bubbles: true }))
+
+    expect(document.getElementById('work_version_rights').value).toBe('')
+    expect(document.getElementById('work_version_publisher_statement').value).toBe('')
+    expect(document.getElementById('work_version_work_attributes_embargoed_until').value).toBe('')
+
     const radio = document.querySelector('input[value="acceptedVersion"]')
+    radio.checked = true
     radio.dispatchEvent(new Event('change', { bubbles: true }))
 
     expect(document.getElementById('work_version_rights').value).toBe('CC BY')
@@ -109,7 +146,8 @@ describe('OpenAccessVersionController', () => {
     expect(document.getElementById('work_version_work_attributes_embargoed_until').value).toBe('2026-01-01')
   })
 
-  it('shows the version mismatch message when only the other version is found', () => {
+  it('shows the version mismatch message when only the other version is found', async () => {
+    await connectController()
     const radio = document.querySelector('input[value="publishedVersion"]')
     radio.checked = true
     radio.dispatchEvent(new Event('change', { bubbles: true }))
@@ -120,7 +158,8 @@ describe('OpenAccessVersionController', () => {
     expect(message.textContent).toBe('We found accepted version, not published version')
   })
 
-  it('updates the version mismatch field', () => {
+  it('updates the version mismatch field', async () => {
+    await connectController()
     const radio = document.querySelector('input[value="publishedVersion"]')
     radio.checked = true
     radio.dispatchEvent(new Event('change', { bubbles: true }))
@@ -131,7 +170,9 @@ describe('OpenAccessVersionController', () => {
     expect(mismatchField.value).toBe('true')
   })
 
-  it('applies the open access version from the channel', () => {
+  it('applies the open access version from the channel when no version is selected', async () => {
+    document.querySelector('input[value="acceptedVersion"]').checked = false
+    await connectController()
     expect(subscriptionCallbacks).toBeDefined()
 
     subscriptionCallbacks.received({ id: '123', open_access_version: 'publishedVersion' })
@@ -140,7 +181,31 @@ describe('OpenAccessVersionController', () => {
     expect(published.checked).toBe(true)
   })
 
-  it('ignores channel updates for a different id', () => {
+  it('preserves edits when the channel reports the selected version again', async () => {
+    await connectController()
+    document.getElementById('work_version_publisher_statement').value = ''
+
+    subscriptionCallbacks.received({ id: '123', open_access_version: 'acceptedVersion' })
+
+    expect(document.getElementById('work_version_publisher_statement').value).toBe('')
+    expect(document.getElementById('work_version_work_attributes_embargoed_until').value).toBe('2027-02-01')
+  })
+
+  it('does not replace a user selection with a delayed channel result', async () => {
+    await connectController()
+    const published = document.querySelector('input[value="publishedVersion"]')
+    published.checked = true
+    published.dispatchEvent(new Event('change', { bubbles: true }))
+    document.getElementById('work_version_publisher_statement').value = 'User edit'
+
+    subscriptionCallbacks.received({ id: '123', open_access_version: 'acceptedVersion' })
+
+    expect(published.checked).toBe(true)
+    expect(document.getElementById('work_version_publisher_statement').value).toBe('User edit')
+  })
+
+  it('ignores channel updates for a different id', async () => {
+    await connectController()
     const published = document.querySelector('input[value="publishedVersion"]')
     // ensure it's not already checked
     published.checked = false
@@ -151,7 +216,8 @@ describe('OpenAccessVersionController', () => {
     expect(published.checked).toBe(false)
   })
 
-  it('falls back to show controls and unsubscribe after 35s', () => {
+  it('falls back to show controls and unsubscribe after 35s', async () => {
+    await connectController()
     const loading = document.querySelector('[data-target="open-access-version.loading"]')
     const controls = document.querySelector('[data-target="open-access-version.controls"]')
     loading.classList.remove('d-none')
@@ -164,7 +230,8 @@ describe('OpenAccessVersionController', () => {
     expect(mockUnsubscribe).toHaveBeenCalled()
   })
 
-  it('fetches open access version again at timeout when still loading', () => {
+  it('fetches open access version again at timeout when still loading', async () => {
+    await connectController()
     const loading = document.querySelector('[data-target="open-access-version.loading"]')
     const controls = document.querySelector('[data-target="open-access-version.controls"]')
 
@@ -182,7 +249,8 @@ describe('OpenAccessVersionController', () => {
     )
   })
 
-  it('does not fetch again at timeout when loading is already complete', () => {
+  it('does not fetch again at timeout when loading is already complete', async () => {
+    await connectController()
     const loading = document.querySelector('[data-target="open-access-version.loading"]')
     const controls = document.querySelector('[data-target="open-access-version.controls"]')
 
@@ -196,8 +264,10 @@ describe('OpenAccessVersionController', () => {
     expect(globalThis.fetch).not.toHaveBeenCalled()
   })
 
-  it('fetches open access version and applies it', async () => {
-    await Promise.resolve()
+  it('fetches open access version and applies it when no version is selected', async () => {
+    document.querySelector('input[value="acceptedVersion"]').checked = false
+    await connectController()
+    await jest.advanceTimersByTimeAsync(0)
     const published = document.querySelector('input[value="publishedVersion"]')
     expect(published.checked).toBe(true)
   })
