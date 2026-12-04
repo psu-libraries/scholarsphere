@@ -25,7 +25,6 @@ export default class FormUpdater {
     const statementInput = document.getElementById(STATEMENT_INPUT_ID)
     const embargoInput = document.getElementById(EMBARGO_INPUT_ID)
     const rightsInput = document.getElementById(RIGHTS_INPUT_ID)
-
     const changedFields = []
 
     const rightsChanged = this.#checkInputValue(rightsInput, rights)
@@ -47,7 +46,7 @@ export default class FormUpdater {
     }
 
     this.#showFieldUpdates(changedFields)
-    this.#updateVersionMessage(version)
+    this.updateVersionMessage(version)
   }
 
   #checkInputValue(input, value) {
@@ -106,7 +105,7 @@ export default class FormUpdater {
     }, 3000)
   }
 
-  #updateVersionMessage(version) {
+  updateVersionMessage(version) {
     const versionsFound = JSON.parse(this.data.get('versionsFound'))
     const acceptedVersion = this.data.get('acceptedVersionValue')
     const publishedVersion = this.data.get('publishedVersionValue')

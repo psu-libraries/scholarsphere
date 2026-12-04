@@ -19,9 +19,10 @@ export default class extends Controller {
     })
 
     const selectedVersion = this.element.querySelector('input[name="work_version[open_access_version]"]:checked')
+    this.currentVersion = selectedVersion ? selectedVersion.value : null
 
     if (selectedVersion) {
-      this.refresh({ target: selectedVersion })
+      this.formUpdater.updateVersionMessage(this.currentVersion)
     }
 
     const id = this.data.get('id')
@@ -48,7 +49,11 @@ export default class extends Controller {
   }
 
   refresh(event) {
-    this.formUpdater.refresh(event.target.value)
+    const version = event.target.value
+    if (version === this.currentVersion) return
+
+    this.currentVersion = version
+    this.formUpdater.refresh(version)
   }
 
   #applyOpenAccessVersion(open_access_version) {
@@ -57,8 +62,10 @@ export default class extends Controller {
       `input[name="work_version[open_access_version]"][value="${open_access_version}"]`
     )
     if (radio) {
-      radio.checked = true
-      this.refresh({ target: radio })
+      if (!this.currentVersion) {
+        radio.checked = true
+        this.refresh({ target: radio })
+      }
       if (this.hasLoadingTarget) this.loadingTarget.classList.add('d-none')
       if (this.hasControlsTarget) this.controlsTarget.classList.remove('d-none')
     }
