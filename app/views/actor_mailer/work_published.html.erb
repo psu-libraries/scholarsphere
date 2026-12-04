@@ -1,0 +1,28 @@
+<html>
+  <head>
+    <meta http-equiv="content-type" content="text/html; charset=UTF-8">
+  </head>
+  <body>
+    <p>
+      Hello <%= @actor.display_name %>,
+    </p>
+    <p>
+      This message is to confirm that your work <%= link_to @decorated_resource.title, @resource_path %> was successfully deposited in ScholarSphere. Thank you for sharing it!
+    </p>
+    <p>
+      If you requested a DOI, it will be available shortly.
+    </p>
+    <p>
+    A ScholarSphere curator will review your deposit and may contact you with suggestions or questions.
+    As part of the review, curators may make changes without contacting you, as described in our <%= link_to 'Curation Policy', @curation_policy %>.
+    Your files will also be reviewed for accessibility, and we may update your deposit with remediated files.
+    </p>
+    <p>
+      To make corrections or updates to your work, log in to ScholarSphere and select <strong>Update Work</strong> on the deposit page. You can view and manage all your deposits from your ScholarSphere <%= link_to 'dashboard', @dashboard %>.
+    </p>
+    <p>
+      ScholarSphere deposits are intended to remain archived and available. If you need to request that your work be withdrawn or deleted, please contact us through our <%= link_to 'web form', @contact_page %>,.
+    </p>
+    <%= render 'shared/email_signoff' %>
+  </body>
+</html>
