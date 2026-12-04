@@ -7,12 +7,18 @@
       Dear <%= @actor.display_name %>,
     </p>
     <p>
-      You have been given edit access to the following <%= @resource.class.name.downcase %> on ScholarSphere:<br>
-      <%= link_to @decorated_resource.title, resource_url(@resource.uuid) %>
+      You have been given edit access to the Scholarsphere work <%= link_to @decorated_resource.title, @resource_path %>.
     </p>
 
     <p>
-      If you believe you have been given edit access in error, please contact <%= Rails.configuration.contact_email %>
+      If you believe you have been given edit access in error, please respond to this email or contact us through our <%= link_to 'web form', @contact_page %>.
+    </p>
+    <br />
+    <p>
+      Thank you,
+    </p>
+    <p>
+      The ScholarSphere Curation Team
     </p>
   </body>
 </html>

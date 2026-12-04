@@ -6,6 +6,10 @@ class ActorMailerPreview < ActionMailer::Preview
     ActorMailer.with(actor: Actor.first).monthly_stats
   end
 
+  def added_as_editor
+    ActorMailer.with(actor: Actor.first, resource: Work.last).added_as_editor
+  end
+
   def work_published
     ActorMailer.with(actor: Actor.first, resource: Work.last).work_published
   end

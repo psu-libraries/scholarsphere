@@ -5,13 +5,6 @@ class ActorMailer < ApplicationMailer
   before_action :set_resource,
     only: [:added_as_editor, :work_published, :new_version_of_work_published, :curation_requested]
 
-  CONTACT_PAGE = Rails.application.routes.url_helpers.new_incident_path
-  CURATION_POLICY_PAGE = "#{Rails.application.routes.url_helpers.policies_path}#curation-policy"
-  DASHBOARD = Rails.application.routes.url_helpers.dashboard_root_path
-  DOCUMENTATION = 'https://docs.scholarsphere.psu.edu/'
-  DEPARTMENT_WEBSITE = 'https://libraries.psu.edu/about/departments/research-data-stewardship'
-  SCHEDULE_PAGE = 'https://bookings.cloud.microsoft/book/ResearchDataStewardshipServices@PennStateOffice365.onmicrosoft.com'
-
   def monthly_stats(month: Time.zone.now.last_month)
     @presenter = ActorStatsPresenter.new(
       actor: params[:actor],
@@ -59,10 +52,6 @@ class ActorMailer < ApplicationMailer
   end
 
   private
-
-  def resource_path(id)
-    Rails.application.routes.url_helpers.resource_path(id)
-  end
 
   def set_actor
     @actor = params[:actor]
