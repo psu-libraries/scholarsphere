@@ -38,6 +38,7 @@ module Dashboard
           @resource.work.under_manual_review = true if @resource.has_large_pdf_file_resource?
           @resource.save
           @resource.publish
+          send_email(@work_version)
         elsif curator_action_requested?
           begin
             DepositorRequestService.new(@resource).request_action(request_curation?)
@@ -117,6 +118,14 @@ module Dashboard
         def curator_action_requested?
           (request_curation? && !@resource.draft_curation_requested) ||
             (request_accessibility_remediation? && !@resource.accessibility_remediation_requested)
+        end
+
+        def send_email(work_version)
+          if work_version.version_number == 1
+            ActorMailer.with(actor: work_version.depositor, resource: work_version).work_published.deliver_later
+          else
+            ActorMailer.with(actor: work_version.depositor, resource: work_version).new_version_of_work_published.deliver_later
+          end
         end
 
         def oaw_permissions_params
