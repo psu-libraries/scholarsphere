@@ -7,7 +7,7 @@ class ApplicationMailer < ActionMailer::Base
   layout 'mailer'
 
   CONTACT_PAGE = Rails.application.routes.url_helpers.new_incident_path
-  CURATION_POLICY_PAGE = "#{Rails.application.routes.url_helpers.policies_path}#curation-policy"
+  CURATION_POLICY_PAGE = "#{Rails.application.routes.url_helpers.policies_path}#curation-policy".freeze
   DASHBOARD = Rails.application.routes.url_helpers.dashboard_root_path
   DOCUMENTATION = 'https://docs.scholarsphere.psu.edu/'
   DEPARTMENT_WEBSITE = 'https://libraries.psu.edu/about/departments/research-data-stewardship'
