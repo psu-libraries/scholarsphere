@@ -66,7 +66,7 @@ RSpec.describe ActorMailer do
       expect(mail.subject).to match(I18n.t('mailers.actor.work_published.subject'))
       expect(mail.to).to contain_exactly(actor.email)
       expect(mail.from).to contain_exactly(Rails.configuration.contact_email)
-      expect(mail.body.raw_source).to match(actor.display_name)
+      expect(mail.body.raw_source).to match(/#{actor.display_name}/)
       expect(mail.body.raw_source).to match(/was successfully deposited in ScholarSphere/)
     end
   end
@@ -80,7 +80,7 @@ RSpec.describe ActorMailer do
       expect(mail.subject).to match(I18n.t('mailers.actor.new_version_of_work_published.subject'))
       expect(mail.to).to contain_exactly(actor.email)
       expect(mail.from).to contain_exactly(Rails.configuration.contact_email)
-      expect(mail.body.raw_source).to match(actor.display_name)
+      expect(mail.body.raw_source).to match(/#{actor.display_name}/)
       expect(mail.body.raw_source).to match(/a new version of your work/)
     end
   end
@@ -94,7 +94,7 @@ RSpec.describe ActorMailer do
       expect(mail.subject).to match(I18n.t('mailers.actor.curation_requested.subject'))
       expect(mail.to).to contain_exactly(actor.email)
       expect(mail.from).to contain_exactly(Rails.configuration.contact_email)
-      expect(mail.body.raw_source).to match(actor.display_name)
+      expect(mail.body.raw_source).to match(/#{actor.display_name}/)
       expect(mail.body.raw_source).to match(/has been submitted to ScholarSphere curators for review/)
     end
   end
