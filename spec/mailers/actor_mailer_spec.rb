@@ -56,4 +56,46 @@ RSpec.describe ActorMailer do
       end
     end
   end
+
+  describe '#work_published' do
+    subject(:mail) { described_class.with(actor: actor, resource: resource).work_published }
+
+    let(:resource) { create(:work_version, :initial_draft) }
+
+    it 'sends an email to the user' do
+      expect(mail.subject).to match(I18n.t('mailers.actor.work_published.subject'))
+      expect(mail.to).to contain_exactly(actor.email)
+      expect(mail.from).to contain_exactly(Rails.configuration.contact_email)
+      expect(mail.body.raw_source).to match(actor.display_name)
+      expect(mail.body.raw_source).to match(/was successfully deposited in ScholarSphere/)
+    end
+  end
+
+  describe '#new_version_of_work_published' do
+    subject(:mail) { described_class.with(actor: actor, resource: resource).new_version_of_work_published }
+
+    let(:resource) { create(:work_version) }
+
+    it 'sends an email to the user' do
+      expect(mail.subject).to match(I18n.t('mailers.actor.new_version_of_work_published.subject'))
+      expect(mail.to).to contain_exactly(actor.email)
+      expect(mail.from).to contain_exactly(Rails.configuration.contact_email)
+      expect(mail.body.raw_source).to match(actor.display_name)
+      expect(mail.body.raw_source).to match(/a new version of your work/)
+    end
+  end
+
+  describe '#curation_requested' do
+    subject(:mail) { described_class.with(actor: actor, resource: resource).curation_requested }
+
+    let(:resource) { create(:work_version) }
+
+    it 'sends an email to the user' do
+      expect(mail.subject).to match(I18n.t('mailers.actor.curation_requested.subject'))
+      expect(mail.to).to contain_exactly(actor.email)
+      expect(mail.from).to contain_exactly(Rails.configuration.contact_email)
+      expect(mail.body.raw_source).to match(actor.display_name)
+      expect(mail.body.raw_source).to match(/has been submitted to ScholarSphere curators for review/)
+    end
+  end
 end
