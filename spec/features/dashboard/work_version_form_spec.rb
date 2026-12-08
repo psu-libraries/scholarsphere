@@ -2357,7 +2357,7 @@ RSpec.describe 'Publishing a work', with_user: :user do
     end
 
     context 'when work type is open access scholarly work' do
-      it 'autopopulates permissions fields' do
+      it 'autopopulates permissions fields once a open access version is selected' do
         visit dashboard_form_publish_path(work_version)
 
         expect(page).to have_field('open_access_upload_checkbox', type: 'checkbox', disabled: true)
@@ -2437,6 +2437,29 @@ RSpec.describe 'Publishing a work', with_user: :user do
           expect(page).to have_field('work_version_work_attributes_embargoed_until', with: nil)
           expect(page).to have_button('Publish')
           expect(page).to have_no_content(I18n.t('dashboard.form.actions.publish.blocked_version'))
+        end
+      end
+
+      context 'when the user makes changes to an autopopulated field' do
+        it 'retains the user changes' do
+          visit dashboard_form_publish_path(work_version)
+
+          FeatureHelpers::DashboardForm.simulate_open_access_version_broadcast(work_version)
+
+          choose 'Accepted Version'
+
+          fill_in 'work_version_publisher_statement', with: 'Custom statement'
+          page.scroll_to(find_by_id('work_version_rights'), align: :center)
+          select 'MIT License', from: 'work_version_rights'
+          fill_in 'work_version_work_attributes_embargoed_until', with: '2025-12-31'
+
+          click_button 'Save Draft & Exit'
+
+          visit dashboard_form_publish_path(work_version)
+
+          expect(page).to have_field('work_version_publisher_statement', with: 'Custom statement')
+          expect(page).to have_select('work_version_rights', selected: 'MIT License')
+          expect(page).to have_field('work_version_work_attributes_embargoed_until', with: '2025-12-31')
         end
       end
     end
