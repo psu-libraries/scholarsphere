@@ -359,8 +359,6 @@ class WorkDepositPathway
           delegate "#{attr_name}=", to: :work_version, prefix: false
         end
 
-        validate :validate_open_access_version_mismatched, if: :published?
-
         def form_partial
           'scholarly_works_work_version'
         end
@@ -384,14 +382,6 @@ class WorkDepositPathway
                  :set_thumbnail_selection,
                  to: :work_version,
                  prefix: false
-
-        private
-
-          def validate_open_access_version_mismatched
-            return unless open_access_version_mismatched == 'true'
-
-            errors.add(:open_access_version, 'does not match the available permissions')
-          end
       end
     end
 
