@@ -276,8 +276,6 @@ class WorkDepositPathway
         def self.form_fields
           WorkVersionDetails::COMMON_FIELDS.union(
             %w{
-              publisher_statement
-              identifier
               based_near
               source
               version_name
@@ -303,8 +301,6 @@ class WorkDepositPathway
           WorkVersionDetails::COMMON_FIELDS.union(
             %w{
               title
-              publisher_statement
-              identifier
               subject
               publisher
               subtitle

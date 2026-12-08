@@ -14,10 +14,8 @@ RSpec.describe WorkDepositPathway::General::DetailsForm, type: :model do
         'description' => description,
         'published_date' => '2024',
         'subtitle' => 'test subtitle',
-        'publisher_statement' => 'test publisher_statement',
         'keyword' => 'test keyword',
         'publisher' => 'test publisher',
-        'identifier' => 'test identifier',
         'related_url' => 'test related_url',
         'subject' => 'test subject',
         'language' => 'test language',
@@ -47,10 +45,8 @@ RSpec.describe WorkDepositPathway::General::DetailsForm, type: :model do
         description
         published_date
         subtitle
-        publisher_statement
         keyword
         publisher
-        identifier
         related_url
         subject
         language
@@ -70,10 +66,8 @@ RSpec.describe WorkDepositPathway::General::DetailsForm, type: :model do
           description: 'test description',
           published_date: '2024',
           subtitle: 'test subtitle',
-          publisher_statement: 'test publisher_statement',
           keyword: ['test keyword'],
           publisher: ['test publisher'],
-          identifier: ['test identifier'],
           related_url: ['test related_url'],
           subject: ['test subject'],
           language: ['test language'],

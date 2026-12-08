@@ -853,7 +853,7 @@ RSpec.describe WorkDepositPathway do
 
       context 'when original type was general' do
         it 'returns the fields in general that are not in data and code' do
-          expect(pathway.fields_to_reset(general)).to contain_exactly('publisher_statement', 'identifier')
+          expect(pathway.fields_to_reset(general)).to eq([])
         end
       end
     end
@@ -884,7 +884,7 @@ RSpec.describe WorkDepositPathway do
 
       context 'when original type was general' do
         it 'returns the fields in general that are not in grad culminating experience' do
-          expect(pathway.fields_to_reset(general)).to contain_exactly('publisher_statement', 'identifier', 'based_near', 'source', 'version_name', 'subject',
+          expect(pathway.fields_to_reset(general)).to contain_exactly('based_near', 'source', 'version_name', 'subject',
                                                                       'publisher', 'subtitle')
         end
       end
@@ -895,7 +895,7 @@ RSpec.describe WorkDepositPathway do
 
       context 'when the original type was general' do
         it 'returns the fields in general that are not in instrument' do
-          expect(pathway.fields_to_reset(general)).to contain_exactly('identifier', 'publisher_statement', 'based_near', 'source', 'version_name')
+          expect(pathway.fields_to_reset(general)).to contain_exactly('based_near', 'source', 'version_name')
         end
       end
 
@@ -931,7 +931,7 @@ RSpec.describe WorkDepositPathway do
 
       context 'when original type was scholarly work' do
         it 'returns the fields in scholarly work that are not in general' do
-          expect(pathway.fields_to_reset(scholarly_work)).to eq(['open_access_upload', 'open_access_version'])
+          expect(pathway.fields_to_reset(scholarly_work)).to contain_exactly('open_access_upload', 'open_access_version', 'publisher_statement', 'identifier')
         end
       end
 
