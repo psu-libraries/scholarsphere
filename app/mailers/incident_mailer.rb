@@ -11,10 +11,6 @@ class IncidentMailer < ApplicationMailer
   def acknowledgment(incident)
     return unless incident.email.match?(/psu\.edu$/)
 
-    @schedule_page = SCHEDULE_PAGE
-    @documentation = DOCUMENTATION
-    @department_website = DEPARTMENT_WEBSITE
-
     mail(
       to: incident.email,
       subject: "#{Rails.configuration.subject_prefix} #{incident.subject}"

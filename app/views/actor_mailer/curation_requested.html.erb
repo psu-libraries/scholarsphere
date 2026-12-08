@@ -7,7 +7,7 @@
       Hello <%= @actor.display_name %>,
     </p>
     <p>
-      Your draft dataset deposit <%= link_to @decorated_resource.title, @resource_path %> has been submitted to ScholarSphere curators for review. Thank you for requesting curation.
+      Your draft dataset deposit <%= link_to @decorated_resource.title, resource_url(@decorated_resource.uuid) %> has been submitted to ScholarSphere curators for review. Thank you for requesting curation.
     </p>
     <p>
       A ScholarSphere curator will review your deposit and contact you with suggestions or questions. This review can take up to a week. If you have an urgent deadline, please let us know through by responding to this email, and we will do our best to accommodate your request.

@@ -7,11 +7,11 @@
       Dear <%= @actor.display_name %>,
     </p>
     <p>
-      You have been given edit access to the Scholarsphere work <%= link_to @decorated_resource.title, @resource_path %>.
+      You have been given edit access to the Scholarsphere work <%= link_to @decorated_resource.title, resource_url(@decorated_resource.uuid) %>.
     </p>
 
     <p>
-      If you believe you have been given edit access in error, please respond to this email or contact us through our <%= link_to 'web form', @contact_page %>.
+      If you believe you have been given edit access in error, please respond to this email or contact us through our <%= link_to 'web form', new_incident_url %>.
     </p>
     <br>
     <p>
