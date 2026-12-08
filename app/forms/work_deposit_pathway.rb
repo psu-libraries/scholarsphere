@@ -338,8 +338,6 @@ class WorkDepositPathway
       end
 
       class PublishForm < PublishFormBase
-        attr_accessor :open_access_version_mismatched
-
         def self.form_fields
           WorkVersionFormBase::COMMON_FIELDS.union(WorkVersionFormBase::COMMON_PUBLISH_FIELDS).union(
             %w{
