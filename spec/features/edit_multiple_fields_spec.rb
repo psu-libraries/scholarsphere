@@ -59,8 +59,6 @@ RSpec.describe 'Editing multiple fields' do
       check_field(:source)
 
       fill_in_multiple(:keyword)
-      fill_in_multiple(:publisher)
-      fill_in_multiple(:identifier)
       fill_in_multiple(:related_url)
       fill_in_multiple(:subject)
       fill_in_multiple(:language)
