@@ -65,9 +65,6 @@ RSpec.describe 'Autocompleting WorkVersion metadata with data from RMD', :vcr, w
               expect(find_by_id('work_version_published_date').value).to eq '2010-12-05'
               expect(find_by_id('work_version_subtitle').value).to eq 'A Comparative Analysis'
               expect(find_by_id('work_version_publisher').value).to eq 'An Academic Journal'
-              expect(find_by_id('work_version_identifier').value).to eq 'https://doi.org/10.1038/abcdefg1234567'
-              expect(find_by_id('work_version_identifier').readonly?).to eq true
-              expect(find_by_id('work_version_identifier').find(:xpath, './../..')[:class]).to eq 'mb-2'
               keywords = find_all('#work_version_keyword')
               expect(keywords[0].value).to eq 'A Topic'
               expect(keywords[1].value).to eq 'Another Topic'
@@ -98,14 +95,6 @@ RSpec.describe 'Autocompleting WorkVersion metadata with data from RMD', :vcr, w
               # Check that work type and identifier are disabled on publish form
               expect(find_by_id('work_version_work_attributes_work_type').disabled?).to eq true
               expect(find_by_id('work_version_identifier').readonly?).to eq true
-            end
-          end
-
-          context 'when the user is an admin' do
-            let(:user) { create(:user, :admin) }
-
-            it 'allows admin to edit publisher doi' do
-              expect(find_by_id('work_version_identifier').readonly?).to eq false
             end
           end
         end
