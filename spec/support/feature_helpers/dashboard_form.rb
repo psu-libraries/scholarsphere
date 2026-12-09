@@ -67,8 +67,6 @@ module FeatureHelpers
 
     def self.fill_in_scholarly_works_work_details(work_version_metadata)
       fill_in_common_work_details(work_version_metadata)
-      fill_in 'work_version_identifier', with: work_version_metadata[:identifier]
-      fill_in 'work_version_publisher_statement', with: work_version_metadata[:publisher_statement]
     end
 
     def self.fill_in_grad_culminating_experiences_work_details(work_version_metadata)

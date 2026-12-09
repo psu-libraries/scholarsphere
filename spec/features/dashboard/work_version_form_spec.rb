@@ -179,7 +179,6 @@ RSpec.describe 'Publishing a work', with_user: :user do
           expect(new_work_version.version_number).to eq 1
           expect(new_work_version.title).to eq metadata[:title]
           expect(new_work_version.description).to eq metadata[:description]
-          expect(new_work_version.publisher_statement).to eq metadata[:publisher_statement]
           expect(new_work_version.published_date).to eq metadata[:published_date]
           expect(new_work_version.keyword).to eq [metadata[:keyword]]
           expect(new_work_version.subtitle).to eq metadata[:subtitle]
@@ -187,7 +186,6 @@ RSpec.describe 'Publishing a work', with_user: :user do
           expect(new_work_version.subject).to eq [metadata[:subject]]
           expect(new_work_version.language).to eq [metadata[:language]]
           expect(new_work_version.related_url).to eq [metadata[:related_url]]
-          expect(new_work_version.identifier).to eq [metadata[:identifier]]
 
           expect(page).to have_current_path(dashboard_form_contributors_path('work_version', new_work_version))
           expect(SolrIndexingJob).to have_received(:perform_later).at_least(:twice)
