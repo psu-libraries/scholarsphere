@@ -534,6 +534,8 @@ en:
         additional_metadata: Optional Metadata
         instrument_title: Use the instrument name as the work title
         open_access_prompt: I am depositing this work to comply with <a href="https://policy.psu.edu/policies/ac02">Penn State’s Open Access Policy (AC02)</a>, and this work has a publisher-provided DOI.
+        contains_human_subjects_prompt: My data involves human subjects
+        contains_human_subjects_help_text_html: Human subjects data is information or biological material collected from or about living people for research. This includes data gathered by interaction with or intervention with someone, as well as private information or biospecimens that can identify them. When in doubt, include data from any project that requires IRB review.
         open_access_help_text_html: >
           Selecting this check box and entering the publisher-provided DOI will initiate the following automated tools on your behalf: 
           <ol>

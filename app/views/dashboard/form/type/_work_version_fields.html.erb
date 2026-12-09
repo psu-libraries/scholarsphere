@@ -46,6 +46,27 @@
         </div>
     </div>
   <% end %>
+  <%= form.fields_for :work do |work_form| %>
+  <div class="form-check"
+    id="dataset-help-text"
+    data-target="work-type.dataset"
+    style="display: none;">
+    <%= work_form.check_box :contains_human_subjects,
+                        {
+                          class: 'form-check-input',
+                          id: 'contains_human_subjects_checkbox',
+                        },
+                        'true',
+                        'false' %>
+    <%= work_form.label :contains_human_subjects,
+                    t('dashboard.form.details.contains_human_subjects_prompt').html_safe,
+                    class: 'form-check-label',
+                    for: 'contains_human_subjects_checkbox' %>
+    <div class="form-text text-muted">
+      <small><%= t('dashboard.form.details.contains_human_subjects_help_text_html').html_safe %></small>
+    </div>
+  </div>
+  <% end %>
   <div class="form-text text-muted" id="work-title-help-text" data-target="work-type.helpText" style="display: none;">
     <small><%= t 'dashboard.form.details.instrument_title' %></small>
   </div>
