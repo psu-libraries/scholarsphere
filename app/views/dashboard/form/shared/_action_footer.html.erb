@@ -4,7 +4,7 @@
 <div class="footer footer--actions footer--fixed d-flex justify-content-center">
   <div>
     <% if primary_action == :publish %>
-      <% if allow_publish? %>
+      <% if allow_publish? || allow_curation? %>
         <span data-controller="publishing-check">
           <%= render 'dashboard/form/publish/publish_dialog', f: form %>
           <% if allow_curation? %>
@@ -22,7 +22,9 @@
                            ## TODO: Unhide when ready
                            style: 'display: none' %>
           <% end %>
-          <%= button_tag t('dashboard.form.actions.publish.button'), type: 'button', data: { action: 'publishing-check#openDialog', dialog: 'publish', bs_bs_toggle: 'tooltip', placement: 'top', title: t("dashboard.form.actions.#{primary_action}.tooltip") }, class: 'btn btn-primary btn--rounded' %>
+          <% if allow_publish? %>
+            <%= button_tag t('dashboard.form.actions.publish.button'), type: 'button', data: { action: 'publishing-check#openDialog', dialog: 'publish', bs_bs_toggle: 'tooltip', placement: 'top', title: t("dashboard.form.actions.#{primary_action}.tooltip") }, class: 'btn btn-primary btn--rounded' %>
+          <% end %>
         </span>
         <% end %>
     <% else %>
