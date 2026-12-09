@@ -1,15 +1,19 @@
 # frozen_string_literal: true
 
 module EmailLinksHelper
+  DOCUMENTATION_URL = 'https://docs.scholarsphere.psu.edu/'
+  DEPARTMENT_WEBSITE_URL = 'https://libraries.psu.edu/about/departments/research-data-stewardship'
+  SCHEDULE_PAGE_URL = 'https://bookings.cloud.microsoft/book/ResearchDataStewardshipServices@PennStateOffice365.onmicrosoft.com'
+
   def documentation_url
-    ApplicationMailer::DOCUMENTATION_URL
+    DOCUMENTATION_URL
   end
 
   def department_website_url
-    ApplicationMailer::DEPARTMENT_WEBSITE_URL
+    DEPARTMENT_WEBSITE_URL
   end
 
   def schedule_page_url
-    ApplicationMailer::SCHEDULE_PAGE_URL
+    SCHEDULE_PAGE_URL
   end
 end
