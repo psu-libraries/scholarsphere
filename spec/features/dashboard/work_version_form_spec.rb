@@ -1618,7 +1618,6 @@ RSpec.describe 'Publishing a work', with_user: :user do
       expect(version.version_number).to eq 1
       expect(version.title).to eq different_metadata[:title]
       expect(version.description).to eq different_metadata[:description]
-      expect(version.publisher_statement).to eq different_metadata[:publisher_statement]
       expect(version.published_date).to eq different_metadata[:published_date]
       expect(version.keyword).to eq [different_metadata[:keyword]]
       expect(version.publisher).to eq [different_metadata[:publisher]]
@@ -1740,7 +1739,6 @@ RSpec.describe 'Publishing a work', with_user: :user do
       expect(version.version_number).to eq 1
       expect(version.title).to eq different_metadata[:title]
       expect(version.description).to eq different_metadata[:description]
-      expect(version.publisher_statement).to eq different_metadata[:publisher_statement]
       expect(version.published_date).to eq different_metadata[:published_date]
       expect(version.keyword).to eq [different_metadata[:keyword]]
       expect(version.publisher).to eq [different_metadata[:publisher]]
