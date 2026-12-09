@@ -751,6 +751,12 @@ en:
         heading: "Latest Report for the Month of %{date}"
       added_as_editor:
         subject: Edit Access for %{title}
+      work_published:
+        subject: Your work is now published in ScholarSphere
+      new_version_of_work_published:
+        subject: A new version of your work has been published in ScholarSphere
+      curation_requested:
+        subject: We've received your dataset for curation
     auto_remediation:
       remediated_version_created:
         subject: 'Accessible Version of Your Work Now Available on ScholarSphere'

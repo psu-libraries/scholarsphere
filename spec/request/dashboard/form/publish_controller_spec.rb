@@ -57,7 +57,7 @@ RSpec.describe Dashboard::Form::PublishController, type: :request do
     end
   end
 
-  describe 'webhook on publish' do
+  describe 'on publish' do
     let(:work_version) do
       create(
         :work_version,
@@ -79,10 +79,12 @@ RSpec.describe Dashboard::Form::PublishController, type: :request do
         }
       }
     end
+    let(:mailer_spy) { instance_spy('MailerSpy') }
 
     before do
       sign_in user
       allow(WorkPublishedWebhookJob).to receive(:perform_later)
+      allow(ActorMailer).to receive(:with).and_return(mailer_spy)
     end
 
     context 'when external app is the researcher metadata database' do
@@ -113,6 +115,27 @@ RSpec.describe Dashboard::Form::PublishController, type: :request do
 
         expect(response).to have_http_status(:redirect)
         expect(WorkPublishedWebhookJob).not_to have_received(:perform_later)
+      end
+    end
+
+    context 'when the Work Version is the first' do
+      let(:new_work) { create(:work_version, :initial_draft) }
+      let(:user) { new_work.work.depositor.user }
+
+      it 'sends a Work Published email' do
+        patch dashboard_form_publish_path(new_work), params: request_params
+        expect(ActorMailer).to have_received(:with).with(actor: user.actor, resource: new_work)
+        expect(mailer_spy).to have_received(:work_published)
+        expect(mailer_spy).to have_received(:deliver_later)
+      end
+    end
+
+    context 'when the Work Version is not the first' do
+      it 'sends a New Version of Work Published email' do
+        patch dashboard_form_publish_path(work_version), params: request_params
+        expect(ActorMailer).to have_received(:with).with(actor: user.actor, resource: work_version)
+        expect(mailer_spy).to have_received(:new_version_of_work_published)
+        expect(mailer_spy).to have_received(:deliver_later)
       end
     end
 

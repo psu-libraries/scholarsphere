@@ -23,7 +23,7 @@ RSpec.describe AutoRemediationMailer do
           "<a href=\"#{resource_url}\">Title of Work</a>"
         )
         expect(mail.body.encoded).to include(
-          'The Libraries’ Adaptive Technology and Services team will manually '
+          "The Libraries' Adaptive Technology and Services team will manually "
         )
       end
     end
