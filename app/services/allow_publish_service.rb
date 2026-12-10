@@ -6,7 +6,7 @@ class AllowPublishService
   end
 
   def allow?(current_user: nil)
-    return false if resource.work_type == 'dataset' && resource.work.contains_human_subjects == true
+    return false if WorkDepositPathway.new(resource).requires_curation?
     return true unless Work::Types.all.include?(resource.work_type)
 
     (!resource.draft_curation_requested &&

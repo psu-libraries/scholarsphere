@@ -51,6 +51,10 @@ class WorkDepositPathway
     data_and_code? && !@resource.draft_curation_requested && !@resource.accessibility_remediation_requested
   end
 
+  def requires_curation?
+    work_type == 'dataset' && @resource.contains_human_subjects == true && !@resource.draft_curation_requested
+  end
+
   def allows_accessibility_remediation_request?
     work? &&
       !@resource.accessibility_remediation_requested &&
@@ -193,6 +197,7 @@ class WorkDepositPathway
                :has_image_file_resource?,
                :open_access_upload,
                :open_access_version,
+               :contains_human_subjects,
                to: :work_version, prefix: false
 
       private

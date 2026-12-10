@@ -438,6 +438,7 @@ class WorkVersion < ApplicationRecord
            :work_type,
            :default_thumbnail?,
            :auto_generated_thumbnail?,
+           :contains_human_subjects,
            :thumbnail_url, to: :work
 
   private
