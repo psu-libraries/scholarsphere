@@ -612,6 +612,16 @@ en:
           curation_requested: Curation has been requested. We will notify you when curation is complete and your work is ready to be published. If you have any questions in the meantime, please contact ScholarSphere curators via our 
           error: There was an error with your curation request. Please try again later or contact us if the problem persists.
           contact: contact form
+        human_subjects_curation:
+          header: Human Subjects Data
+          description_html: |
+            Because you have indicated that this dataset contains information pertaining to human participants, this work will be submitted for review by the ScholarSphere Curation Team when you select "Request Curation" below. The curatorial review will focus on protecting the privacy of human participants, while also ensuring the findability, interoperability, accessibility, and reusability of the dataset prior to publication. Please see [link to curation section of help documentation link] for more information. If you have questions, we encourage requests for consultation prior to deposit or during the curation process.
+            <br>
+            <br>
+            While under review, your work will remain saved as a draft. You will receive communication to confirm that your deposit was received and additional communication with suggestions from a curator. Once approved, the work will be published, and if applicable, a DOI will be minted.
+          curation_requested: Curation has been requested. We will notify you when curation is complete and your work is ready to be published. If you have any questions in the meantime, please contact ScholarSphere curators via our 
+          error: There was an error with your curation request. Please try again later or contact us if the problem persists.
+          contact: contact form
         remediation:
           header: Request Accessibility Remediation (Optional)
           remediation_description: "Recommended: Select ‘Request Accessibility Remediation’ below to have the Adaptive Technologies Team review and improve the accessibility of your work before publication. While your work is being remediated it will remain saved as a draft and will be published upon completion of this work."

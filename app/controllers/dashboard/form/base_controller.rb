@@ -93,7 +93,7 @@ module Dashboard
 
         helper_method :allow_curation?
         def allow_curation?
-          deposit_pathway.allows_curation_request? && in_publish_edit_action? && !(require_curation?)
+          deposit_pathway.allows_curation_request? && in_publish_edit_action? && !require_curation?
         end
 
         helper_method :allow_accessibility_remediation?

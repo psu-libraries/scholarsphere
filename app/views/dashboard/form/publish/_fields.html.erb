@@ -33,6 +33,10 @@
       </div>
     <% end %>
 
+    <% if require_curation? %>
+      <%= render 'human_subjects_curation', form: form %>
+    <% end %>
+
     <% if allow_curation? || @resource.draft_curation_requested %>
       <%= render 'curation', form: form %>
     <% end %>

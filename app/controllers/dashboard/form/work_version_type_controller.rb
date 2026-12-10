@@ -39,7 +39,7 @@ module Dashboard
                       :id,
                       :work_type,
                       :contains_human_subjects
-                    ],)
+                    ])
         end
 
         def next_page_path

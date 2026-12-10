@@ -4,10 +4,10 @@
 <div class="footer footer--actions footer--fixed d-flex justify-content-center">
   <div>
     <% if primary_action == :publish %>
-      <% if allow_publish? || allow_curation? %>
+      <% if allow_publish? || require_curation? %>
         <span data-controller="publishing-check">
           <%= render 'dashboard/form/publish/publish_dialog', f: form %>
-          <% if allow_curation? %>
+          <% if allow_curation? || require_curation? %>
             <%= button_tag t('dashboard.form.actions.request_curation.button'), type: 'button', data: { action: 'publishing-check#openDialog', dialog: 'curation', toggle: 'tooltip', placement: 'top', title: t('dashboard.form.actions.request_curation.tooltip') }, class: 'btn btn-primary btn--rounded' %>
           <% end %>
           <% if allow_accessibility_remediation? %>
