@@ -2001,7 +2001,7 @@ RSpec.describe 'Publishing a work', with_user: :user do
       let(:work_version) { create(:work_version, :dataset_able_to_be_published, draft_curation_requested: nil) }
 
       before do
-        allow(CurationTaskClient).to receive(:send_curation).with(work_version.id, requested: true, remediation_requested: false)
+        allow(CurationTaskClient).to receive(:send_curation).with(work_version.id, requested: true, remediation_requested: false, human_subjects: false)
       end
 
       it 'creates a Submission' do
@@ -2009,7 +2009,7 @@ RSpec.describe 'Publishing a work', with_user: :user do
         FeatureHelpers::DashboardForm.request_curation
         work_version.reload
 
-        expect(CurationTaskClient).to have_received(:send_curation).with(work_version.id, requested: true, remediation_requested: false)
+        expect(CurationTaskClient).to have_received(:send_curation).with(work_version.id, requested: true, remediation_requested: false, human_subjects: false)
         expect(work_version.draft_curation_requested).to be true
       end
     end
@@ -2017,7 +2017,7 @@ RSpec.describe 'Publishing a work', with_user: :user do
     context 'when an error occurs within the curation exporter' do
       let(:work_version) { create(:work_version, :dataset_able_to_be_published, draft_curation_requested: nil) }
 
-      before { allow(CurationTaskClient).to receive(:send_curation).with(work_version.id, requested: true, remediation_requested: false).and_raise(CurationTaskClient::CurationError) }
+      before { allow(CurationTaskClient).to receive(:send_curation).with(work_version.id, requested: true, remediation_requested: false, human_subjects: false).and_raise(CurationTaskClient::CurationError) }
 
       it 'saves changes to the work version and displays an error flash message' do
         visit dashboard_form_publish_path(work_version)

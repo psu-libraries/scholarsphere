@@ -37,7 +37,7 @@
       <%= render 'human_subjects_curation', form: form %>
     <% end %>
 
-    <% if allow_curation? || @resource.draft_curation_requested %>
+    <% if (allow_curation? || @resource.draft_curation_requested) && !require_curation? %>
       <%= render 'curation', form: form %>
     <% end %>
 
