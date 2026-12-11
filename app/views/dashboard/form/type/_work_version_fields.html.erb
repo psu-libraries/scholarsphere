@@ -54,7 +54,8 @@
     <%= work_form.check_box :contains_human_subjects,
                             {
                               class: 'form-check-input',
-                              id: 'contains_human_subjects_checkbox'
+                              id: 'contains_human_subjects_checkbox',
+                              disabled: local_assigns[:work_type_disabled]
                             },
                             'true',
                             'false' %>
