@@ -2405,7 +2405,7 @@ RSpec.describe 'Publishing a work', with_user: :user do
        }]}
 
     before do
-      work_version.update(open_access_upload: true, identifier: ['10.1234/abc123'])
+      work_version.update(open_access_upload: true, identifier: ['10.1234/abc123'], file_resources: [build(:file_resource)])
 
       @original_secret = ENV['ENABLE_OPEN_ACCESS_FEATURE']
       ENV['ENABLE_OPEN_ACCESS_FEATURE'] = 'true'
@@ -2466,7 +2466,7 @@ RSpec.describe 'Publishing a work', with_user: :user do
           }]
         }
 
-        it 'displays an error message and prevents publishing when the other version is selected' do
+        it 'allows the user to publish when the other version is selected' do
           visit dashboard_form_publish_path(work_version)
 
           FeatureHelpers::DashboardForm.simulate_open_access_version_broadcast(work_version)
@@ -2479,12 +2479,12 @@ RSpec.describe 'Publishing a work', with_user: :user do
           expect(page).to have_field('work_version_work_attributes_embargoed_until', with: nil)
           expect(page).to have_button('Publish')
 
+          page.scroll_to(find_by_id('work_version_rights'), align: :center)
+          select 'MIT License', from: 'work_version_rights'
+
           FeatureHelpers::DashboardForm.publish
 
-          within '#error_explanation' do
-            expect(page).to have_content('does not match the available permissions')
-          end
-          expect(work_version.reload).not_to be_published
+          expect(work_version.reload.aasm_state).to eq 'published'
         end
       end
 

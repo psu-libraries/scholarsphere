@@ -444,7 +444,7 @@ en:
           permissions_not_found: >
              We could not find sharing rules for your work. Please fill out any missing information.
           other_version_preferred: >
-             We could not find sharing rules for the %{this_version} of this work, only the %{other_version}. To upload the %{other_version}, please return to the file upload page and upload your %{other_version} there. If you are sure you want to upload the %{this_version}, please contact us for assistance.
+             We could not find sharing rules for the %{this_version} of this work, only the %{other_version}. To upload the %{other_version}, please return to the file upload page and upload your %{other_version} there. If you are sure you want to upload the %{this_version}, you may do so.
       update:
         success: "Work settings successfully updated."
       withdraw_versions_form:
@@ -763,6 +763,12 @@ en:
         heading: "Latest Report for the Month of %{date}"
       added_as_editor:
         subject: Edit Access for %{title}
+      work_published:
+        subject: Your work is now published in ScholarSphere
+      new_version_of_work_published:
+        subject: A new version of your work has been published in ScholarSphere
+      curation_requested:
+        subject: We've received your dataset for curation
     auto_remediation:
       remediated_version_created:
         subject: 'Accessible Version of Your Work Now Available on ScholarSphere'

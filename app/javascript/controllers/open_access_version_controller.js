@@ -4,18 +4,13 @@ import { createOpenAccessVersionSubscription, safeUnsubscribe, unsubscribe } fro
 import VersionLoader from './open_access_version/version_loader'
 
 export default class extends Controller {
-  static targets = ['versionMessage', 'fieldUpdates', 'loading', 'controls', 'versionMismatched']
+  static targets = ['versionMessage', 'fieldUpdates', 'loading', 'controls']
 
   connect() {
     this.formUpdater = new FormUpdater({
       data: this.data,
       versionMessageTarget: this.versionMessageTarget,
-      fieldUpdatesTarget: this.hasFieldUpdatesTarget ? this.fieldUpdatesTarget : null,
-      onVersionMismatched: (versionMismatched) => {
-        if (this.hasVersionMismatchedTarget) {
-          this.versionMismatchedTarget.value = versionMismatched
-        }
-      }
+      fieldUpdatesTarget: this.hasFieldUpdatesTarget ? this.fieldUpdatesTarget : null
     })
 
     const selectedVersion = this.element.querySelector('input[name="work_version[open_access_version]"]:checked')

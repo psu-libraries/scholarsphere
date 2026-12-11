@@ -3,11 +3,10 @@ const STATEMENT_INPUT_ID = 'work_version_publisher_statement'
 const EMBARGO_INPUT_ID = 'work_version_work_attributes_embargoed_until'
 
 export default class FormUpdater {
-  constructor({ data, versionMessageTarget, fieldUpdatesTarget, onVersionMismatched }) {
+  constructor({ data, versionMessageTarget, fieldUpdatesTarget}) {
     this.data = data
     this.versionMessageTarget = versionMessageTarget
     this.fieldUpdatesTarget = fieldUpdatesTarget
-    this.onVersionMismatched = onVersionMismatched
   }
 
   disconnect() {
@@ -127,10 +126,5 @@ export default class FormUpdater {
     } else {
       this.versionMessageTarget.textContent = this.data.get('notFoundMessage')
     }
-
-    const versionMismatched = !(version == null || version === '' || currentVersionFound || versionsFound.length === 0)
-    setTimeout(() => {
-      this.onVersionMismatched(versionMismatched)
-    }, 0)
   }
 }

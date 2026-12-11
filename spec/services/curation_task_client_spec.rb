@@ -8,8 +8,8 @@ RSpec.describe CurationTaskClient do
                                 uuid: uuid,
                                 title: 'Test Submission')
     }
-    let(:depositor) { build(:actor, psu_id: 'abc1234', display_name: 'Test Depositor') }
-    let(:work) { build(:work, uuid: uuid, deposited_at: deposited_time, embargoed_until: embargo) }
+    let(:depositor) { create(:actor, psu_id: 'abc1234', display_name: 'Test Depositor') }
+    let(:work) { create(:work, uuid: uuid, deposited_at: deposited_time, embargoed_until: embargo) }
     let(:deposited_time) { Time.new(2024, 2, 8, 10, 30, 0) }
     let(:uuid) { '8d7eb165-25e0-4b60-8c94-8dc63ae6989f' }
     let(:expected_record) {
@@ -172,6 +172,43 @@ RSpec.describe CurationTaskClient do
         work_version.reload
 
         expect(work_version.sent_for_curation_at).to be_nil
+      end
+    end
+
+    context 'when a Airtable record is successfully created' do
+      let(:mailer_spy) { instance_spy('MailerSpy') }
+      let(:embargo) { nil }
+      let(:labels) { ['Curation Requested'] }
+
+      before do
+        allow(ActorMailer).to receive(:with).and_return(mailer_spy)
+      end
+
+      it 'sends a Mailer email about curation' do
+        expect(Submission).to receive(:create).with(expected_record)
+        described_class.send_curation(work_version.id, requested: true)
+        expect(ActorMailer).to have_received(:with).with(actor: depositor, resource: work_version)
+        expect(mailer_spy).to have_received(:curation_requested)
+        expect(mailer_spy).to have_received(:deliver_later)
+      end
+    end
+
+    context 'when a Airtable record is not able to be completed' do
+      let(:mailer_spy) { instance_spy('MailerSpy') }
+      let(:embargo) { nil }
+      let(:labels) { [] }
+
+      before do
+        allow(ActorMailer).to receive(:with).and_return(mailer_spy)
+      end
+
+      it 'sends a Mailer email about curation' do
+        expect {
+          described_class.send_curation(work_version.id)
+        }.to raise_error(CurationTaskClient::CurationError)
+        expect(ActorMailer).not_to have_received(:with).with(actor: depositor, resource: work_version)
+        expect(mailer_spy).not_to have_received(:curation_requested)
+        expect(mailer_spy).not_to have_received(:deliver_later)
       end
     end
   end
