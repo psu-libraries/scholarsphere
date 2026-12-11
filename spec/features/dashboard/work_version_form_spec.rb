@@ -1,5 +1,5 @@
 # frozen_string_literal: true
-
+require 'fileutils'
 require 'rails_helper'
 require 'support/vcr'
 
@@ -300,6 +300,23 @@ RSpec.describe 'Publishing a work', with_user: :user do
           visit dashboard_form_work_versions_path
 
           FeatureHelpers::DashboardForm.fill_in_minimal_work_details_for_data_and_code_draft(metadata)
+
+          FileUtils.mkdir_p('tmp/capybara')
+          page.save_page('tmp/capybara/dataset-form.html')
+          page.save_screenshot('tmp/capybara/dataset-form.png')
+
+          matches = page.all(:css, '#contains_human_subjects_checkbox', visible: :all)
+          warn "Checkbox matches: #{matches.size}"
+          matches.each do |field|
+            warn({
+              tag: field.tag_name,
+              type: field[:type],
+              name: field[:name],
+              disabled: field[:disabled],
+              visible: field.visible?
+            }.inspect)
+          end
+
           expect(page).to have_field('contains_human_subjects_checkbox', type: 'checkbox')
           check 'contains_human_subjects_checkbox'
           FeatureHelpers::DashboardForm.save_and_continue

@@ -530,6 +530,7 @@ RSpec.describe Work do
           thumbnail_selection_tesim
           notify_editors_tesim
           under_manual_review_tesim
+          contains_human_subjects_tesim
         )
       end
 
@@ -620,6 +621,7 @@ RSpec.describe Work do
           sub_work_type_tesim
           open_access_upload_tesim
           open_access_version_tesim
+          contains_human_subjects_tesim
         )
       end
 

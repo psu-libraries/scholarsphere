@@ -411,6 +411,9 @@ jobs:
     - run:
         name: "Wait for Solr"
         command: dockerize -wait tcp://localhost:8983 -timeout 2m
+    - store_artifacts:
+        path: tmp/capybara
+        destination: capybara
     - run:
         name: "RSpec Feature Tests"
         command: |
