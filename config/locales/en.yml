@@ -769,6 +769,8 @@ en:
         subject: A new version of your work has been published in ScholarSphere
       curation_requested:
         subject: We've received your dataset for curation
+      human_subjects_curation:
+        subject: We've received your human subjects dataset for curation
     auto_remediation:
       remediated_version_created:
         subject: 'Accessible Version of Your Work Now Available on ScholarSphere'

@@ -370,6 +370,7 @@ RSpec.describe WorkDepositPathway do
 
       context 'when curation has not been requested and dataset contains human subjects' do
         let(:contains_human_subjects) { true }
+
         it 'returns true' do
           expect(pathway.requires_curation?).to eq true
         end
