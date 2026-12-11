@@ -295,6 +295,44 @@ RSpec.describe 'Publishing a work', with_user: :user do
         expect(page).to have_no_field('work_version_identifier')
       end
 
+      context 'when selecting a dataset as the worktype', :js do
+        it 'shows a checkbox for contains_human_subjects' do
+          visit dashboard_form_work_versions_path
+
+          FeatureHelpers::DashboardForm.fill_in_minimal_work_details_for_data_and_code_draft(metadata)
+          expect(page).to have_field('contains_human_subjects_checkbox', type: 'checkbox')
+          check 'contains_human_subjects_checkbox'
+          FeatureHelpers::DashboardForm.save_and_continue
+          expect(Work.last.contains_human_subjects).to eq true
+        end
+      end
+
+      context 'when selecting code as the worktype', :js do
+        it 'does not show a checkbox for contains_human_subjects' do
+          visit dashboard_form_work_versions_path
+
+          fill_in 'work_version_title', with: 'test'
+          select Work::Types.display('software_or_program_code'), from: 'work_version_work_attributes_work_type'
+
+          expect(page).to have_no_field('contains_human_subjects_checkbox', type: 'checkbox')
+          FeatureHelpers::DashboardForm.save_and_continue
+          expect(Work.last.contains_human_subjects).to eq false
+        end
+      end
+
+      context 'when selecting a work type not in the data and code pathway', :js do
+        it 'does not show a checkbox for contains_human_subjects' do
+          visit dashboard_form_work_versions_path
+
+          fill_in 'work_version_title', with: 'test'
+          select Work::Types.display('article'), from: 'work_version_work_attributes_work_type'
+
+          expect(page).to have_no_field('contains_human_subjects_checkbox', type: 'checkbox')
+          FeatureHelpers::DashboardForm.save_and_continue
+          expect(Work.last.contains_human_subjects).to eq false
+        end
+      end
+
       context 'when saving as draft and exiting' do
         it 'creates a new work with all fields provided' do
           initial_work_count = Work.count
@@ -1565,6 +1603,19 @@ RSpec.describe 'Publishing a work', with_user: :user do
         expect(page).to have_field('work_version_funding_reference')
       end
     end
+
+    context 'with a dataset work type that contains human subjects' do
+      let(:work) { create(:work, versions_count: 1, work_type: 'dataset', contains_human_subjects: true) }
+      let(:work_version) { work.versions.first }
+      let(:user) { work.depositor.user }
+
+      it 'has the option to request curation but not to publish' do
+        visit dashboard_form_publish_path(work_version)
+
+        expect(page).to have_button('Request Curation')
+        expect(page).to have_no_button('Publish')
+      end
+    end
   end
 
   describe 'Publishing a new work from end-to-end', :js do
@@ -1871,6 +1922,7 @@ RSpec.describe 'Publishing a work', with_user: :user do
   describe 'Requesting curation', :js do
     let(:user) { work_version.work.depositor.user }
     let(:request_description) { 'Recommended: Select ‘Request Curation’ below to have the ScholarSphere Curation Team review your work ensuring its findability, interoperability, accessibility, and reusability prior to publication. The curatorial review will focus on enhancing metadata quality, recommending improvements for deposit interoperability and reusability, and remediating files as necessary for accessibility. While under review, your work will remain saved as a draft. Once approved by the curator, the work will be published, and if applicable, a DOI will be minted.' }
+    let(:mandatory_curation_header) { I18n.t('dashboard.form.publish.human_subjects_curation.header') }
     let(:publish_description) { "Select 'Publish' if you would like to self-submit your deposit to Scholarsphere and make it immediately public. ScholarSphere curators will review your work after publication. Note, because curatorial review occurs after publication, any changes or updates may result in a versioned work." }
 
     context 'with a draft eligible for curation request' do
@@ -1897,6 +1949,21 @@ RSpec.describe 'Publishing a work', with_user: :user do
         expect(page).to have_no_button('Request Curation')
         expect(page).to have_button('Publish')
         expect(page).to have_no_content(request_description)
+      end
+    end
+
+    context 'with a draft eligible for curation request but not publishing' do
+      let(:work) { create(:work, :dataset, versions_count: 1, contains_human_subjects: true) }
+      let(:work_version) { work.versions.first }
+
+      it 'does not render a button for publish and shows different helper text' do
+        visit dashboard_form_publish_path(work_version)
+        expect(page).to have_content(mandatory_curation_header)
+        expect(page).to have_no_content(request_description)
+        expect(page).to have_no_content(publish_description)
+
+        expect(page).to have_button('Request Curation')
+        expect(page).to have_no_button('Publish')
       end
     end
 

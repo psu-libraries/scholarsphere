@@ -17,7 +17,8 @@ RSpec.describe WorkDepositPathway do
       work: work,
       file_version_memberships: [file_version_membership1, file_version_membership2],
       open_access_upload: open_access,
-      open_access_upload_active?: open_access
+      open_access_upload_active?: open_access,
+      contains_human_subjects: contains_human_subjects
     )
   }
   let(:type) { nil }
@@ -29,6 +30,7 @@ RSpec.describe WorkDepositPathway do
   let(:file_version_membership2) { instance_double(FileVersionMembership, accessibility_failures?: false) }
   let(:work) { instance_double(Work) }
   let(:regular_user) { UserDecorator.new(create(:user)) }
+  let(:contains_human_subjects) { false }
 
   describe '#details_form when the given work version has a scholarly works type' do
     %w[
@@ -300,6 +302,76 @@ RSpec.describe WorkDepositPathway do
           it 'returns true' do
             expect(pathway.allows_curation_request?).to eq true
           end
+        end
+      end
+    end
+  end
+
+  describe '#requires_curation? when the given work is not a dataset' do
+    %w[
+      article
+      book
+      conference_proceeding
+      masters_culminating_experience
+      professional_doctoral_culminating_experience
+      part_of_book
+      report
+      research_paper
+      thesis
+      audio
+      image
+      journal
+      map_or_cartographic_material
+      other
+      poster
+      presentation
+      project
+      software_or_program_code
+      unspecified
+      video
+    ].each do |t|
+      let(:type) { t }
+
+      context "when the given work version has a work type of #{t}" do
+        context 'when curation has been requested for the given work version' do
+          let(:draft_curation_requested) { true }
+
+          it 'returns false' do
+            expect(pathway.requires_curation?).to eq false
+          end
+        end
+
+        context 'when curation has not been requested for the given work version' do
+          it 'returns false' do
+            expect(pathway.requires_curation?).to eq false
+          end
+        end
+      end
+    end
+  end
+
+  describe '#requires_curation? when the given work version has a dataset type' do
+    let(:type) { 'dataset' }
+
+    context 'when the given work version has a work type of dataset' do
+      context 'when curation has been requested for the given work version' do
+        let(:draft_curation_requested) { true }
+
+        it 'returns false' do
+          expect(pathway.requires_curation?).to eq false
+        end
+      end
+
+      context 'when the work contains human subjects' do
+        it 'returns false' do
+          expect(pathway.requires_curation?).to eq false
+        end
+      end
+
+      context 'when curation has not been requested and dataset contains human subjects' do
+        let(:contains_human_subjects) { true }
+        it 'returns true' do
+          expect(pathway.requires_curation?).to eq true
         end
       end
     end
