@@ -152,6 +152,50 @@ RSpec.describe Dashboard::Form::PublishController, type: :request do
     end
   end
 
+  describe 'on requesting curation' do
+    let(:work_version) do
+      create(:work_version, :dataset_able_to_be_published)
+    end
+    let(:user) { work_version.work.depositor.user }
+    let(:request_params) do
+      {
+        request_curation: '1',
+        work_version: {
+          depositor_agreement: '1',
+          psu_community_agreement: '1',
+          accessibility_agreement: '1',
+          sensitive_info_agreement: '1'
+        }
+      }
+    end
+
+    let(:mock_drs) { instance_spy('DepositorRequestService') }
+
+    before do
+      sign_in user
+      allow(mock_drs).to receive(:request_action)
+      allow(DepositorRequestService).to receive(:new).and_return(mock_drs)
+    end
+
+    it 'calls the DepositorRequestService' do
+      patch dashboard_form_publish_path(work_version), params: request_params
+      expect(DepositorRequestService).to have_received(:new)
+      expect(mock_drs).to have_received(:request_action).with(true, human_subjects: false)
+    end
+
+    context 'when the work contains human subjects' do
+      before do
+        work_version.work.update!(contains_human_subjects: true)
+      end
+
+      it 'calls the DepositorRequestService with human_subjects: true' do
+        patch dashboard_form_publish_path(work_version), params: request_params
+        expect(DepositorRequestService).to have_received(:new)
+        expect(mock_drs).to have_received(:request_action).with(true, human_subjects: true)
+      end
+    end
+  end
+
   describe 'GET /dashboard/form/work_versions/:id/open_access_version' do
     let(:work_version) do
       create(:work_version, open_access_version: OpenAccessVersion::VersionValues::ACCEPTED)

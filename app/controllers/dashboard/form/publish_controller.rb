@@ -40,7 +40,10 @@ module Dashboard
           send_email(@work_version)
         elsif curator_action_requested?
           begin
-            DepositorRequestService.new(@resource).request_action(request_curation?)
+            DepositorRequestService.new(@resource).request_action(
+              request_curation?,
+              human_subjects: require_curation?
+            )
           rescue DepositorRequestService::RequestError => e
             logger.error(e)
             flash[:error] = request_curation? ? t('dashboard.form.publish.curation.error') : t('dashboard.form.publish.remediation.error')

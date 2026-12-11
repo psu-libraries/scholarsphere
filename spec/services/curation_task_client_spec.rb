@@ -56,6 +56,19 @@ RSpec.describe CurationTaskClient do
       end
     end
 
+    context 'when the work contains human subjects' do
+      let(:embargo) { nil }
+      let(:labels) { ['Curation Requested', 'Human Subjects'] }
+
+      it 'creates a submission record in Airtable' do
+        expect(Submission).to receive(:create).with(expected_record)
+        described_class.send_curation(work_version.id, requested: true, human_subjects: true)
+        work_version.reload
+
+        expect(work_version.sent_for_curation_at).to be_within(1.minute).of(Time.zone.now)
+      end
+    end
+
     context 'when accessibility remediation is requested' do
       let(:embargo) { nil }
       let(:labels) { ['Accessibility Remediation Requested'] }
@@ -193,13 +206,15 @@ RSpec.describe CurationTaskClient do
       end
 
       context 'when the dataset contains human subjects' do
+        let(:labels) { ['Curation Requested', 'Human Subjects'] }
+
         before do
           work.update!(contains_human_subjects: true, work_type: 'dataset')
         end
 
         it 'sends a :human_subjects_curation email instead of the standard :curation_requested one' do
           expect(Submission).to receive(:create).with(expected_record)
-          described_class.send_curation(work_version.id, requested: true)
+          described_class.send_curation(work_version.id, requested: true, human_subjects: true)
           expect(ActorMailer).to have_received(:with).with(actor: depositor, resource: work_version)
           expect(mailer_spy).to have_received(:human_subjects_curation)
           expect(mailer_spy).to have_received(:deliver_later)

@@ -8,7 +8,7 @@ class DepositorRequestService
     @resource = resource
   end
 
-  def request_action(curation_requested)
+  def request_action(curation_requested, human_subjects: false)
     column = curation_requested ? :draft_curation_requested : :accessibility_remediation_requested
     @resource.update_column(column, true)
     #     # We want validation errors to block curation requests and keep users on the edit page
@@ -19,7 +19,12 @@ class DepositorRequestService
       initial_state = @resource.aasm_state
       @resource.publish
       if @resource.valid?
-        CurationTaskClient.send_curation(@resource.id, requested: curation_requested, remediation_requested: !curation_requested)
+        CurationTaskClient.send_curation(
+          @resource.id,
+          requested: curation_requested,
+          remediation_requested: !curation_requested,
+          human_subjects:
+        )
         curation_requested ? @resource.draft_curation_requested = true : @resource.accessibility_remediation_requested = true
       else
         @resource.update_column(column, false)

@@ -5,10 +5,17 @@ require 'airrecord'
 class CurationTaskClient
   class CurationError < RuntimeError; end
 
-  def self.send_curation(work_version_id, requested: false, remediation_requested: false, updated_version: false)
+  def self.send_curation(
+    work_version_id,
+    requested: false,
+    remediation_requested: false,
+    updated_version: false,
+    human_subjects: false
+  )
     work_version = WorkVersion.find(work_version_id)
     labels = []
     labels << 'Curation Requested' if requested
+    labels << 'Human Subjects' if human_subjects
     labels << 'Embargoed' if work_version.embargoed?
     labels << 'Updated Version' if updated_version
     labels << 'Accessibility Remediation Requested' if remediation_requested
@@ -30,7 +37,7 @@ class CurationTaskClient
     begin
       Submission.create(record)
       work_version.sent_for_curation_at = Time.zone.now
-      if WorkDepositPathway.new(work_version).requires_curation? == true
+      if human_subjects
         ActorMailer.with(actor: work_version.depositor, resource: work_version).human_subjects_curation.deliver_later
       else
         ActorMailer.with(actor: work_version.depositor, resource: work_version).curation_requested.deliver_later

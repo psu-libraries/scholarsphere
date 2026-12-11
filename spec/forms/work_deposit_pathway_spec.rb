@@ -307,7 +307,7 @@ RSpec.describe WorkDepositPathway do
     end
   end
 
-  describe '#requires_curation? when the given work is not a dataset' do
+  describe '#human_subjects? when the given work is not a dataset' do
     %w[
       article
       book
@@ -337,20 +337,20 @@ RSpec.describe WorkDepositPathway do
           let(:draft_curation_requested) { true }
 
           it 'returns false' do
-            expect(pathway.requires_curation?).to eq false
+            expect(pathway.human_subjects?).to eq false
           end
         end
 
         context 'when curation has not been requested for the given work version' do
           it 'returns false' do
-            expect(pathway.requires_curation?).to eq false
+            expect(pathway.human_subjects?).to eq false
           end
         end
       end
     end
   end
 
-  describe '#requires_curation? when the given work version has a dataset type' do
+  describe '#human_subjects? when the given work version has a dataset type' do
     let(:type) { 'dataset' }
 
     context 'when the given work version has a work type of dataset' do
@@ -358,13 +358,13 @@ RSpec.describe WorkDepositPathway do
         let(:draft_curation_requested) { true }
 
         it 'returns false' do
-          expect(pathway.requires_curation?).to eq false
+          expect(pathway.human_subjects?).to eq false
         end
       end
 
       context 'when the work contains human subjects' do
         it 'returns false' do
-          expect(pathway.requires_curation?).to eq false
+          expect(pathway.human_subjects?).to eq false
         end
       end
 
@@ -372,7 +372,7 @@ RSpec.describe WorkDepositPathway do
         let(:contains_human_subjects) { true }
 
         it 'returns true' do
-          expect(pathway.requires_curation?).to eq true
+          expect(pathway.human_subjects?).to eq true
         end
       end
     end

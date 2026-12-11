@@ -51,7 +51,7 @@ class WorkDepositPathway
     data_and_code? && !@resource.draft_curation_requested && !@resource.accessibility_remediation_requested
   end
 
-  def requires_curation?
+  def human_subjects?
     work_type == 'dataset' && @resource.contains_human_subjects == true && !@resource.draft_curation_requested
   end
 
