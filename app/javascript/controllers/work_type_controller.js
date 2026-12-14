@@ -10,7 +10,8 @@ export default class extends Controller {
 
   toggleHelpText () {
     const value = this.workTypeSelectTarget.value
-
+    console.log('work-type toggle', value, this.datasetTarget)
+    
     if (value === "instrument") {
       this.helpTextTarget.style.display = "block"
     } else {

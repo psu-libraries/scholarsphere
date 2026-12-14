@@ -301,6 +301,11 @@ RSpec.describe 'Publishing a work', with_user: :user do
           visit dashboard_form_work_versions_path
 
           FeatureHelpers::DashboardForm.fill_in_minimal_work_details_for_data_and_code_draft(metadata)
+          page.execute_script <<~JS
+          const select = document.getElementById('work_version_work_attributes_work_type');
+          select.dispatchEvent(new Event('change', { bubbles: true }));
+
+expect(page).to have_css('#dataset-help-text', visible: true)
           sleep 1
           select = page.find_by_id('work_version_work_attributes_work_type')
           warn "work_type value: #{select.value.inspect}"
