@@ -301,7 +301,7 @@ RSpec.describe 'Publishing a work', with_user: :user do
           visit dashboard_form_work_versions_path
 
           FeatureHelpers::DashboardForm.fill_in_minimal_work_details_for_data_and_code_draft(metadata)
-
+          sleep 1
           FileUtils.mkdir_p('tmp/capybara')
           # rubocop:disable Lint/Debugger
 
@@ -320,6 +320,7 @@ RSpec.describe 'Publishing a work', with_user: :user do
               visible: field.visible?
             }.inspect)
           end
+
 
           expect(page).to have_field('contains_human_subjects_checkbox', type: 'checkbox')
           check 'contains_human_subjects_checkbox'
