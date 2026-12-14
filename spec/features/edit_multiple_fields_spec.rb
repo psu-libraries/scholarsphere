@@ -51,7 +51,6 @@ RSpec.describe 'Editing multiple fields' do
       visit dashboard_form_work_version_details_path(work.latest_version)
       check_field(:keyword)
       check_field(:publisher)
-      check_field(:identifier)
       check_field(:related_url)
       check_field(:subject)
       check_field(:language)
@@ -60,7 +59,6 @@ RSpec.describe 'Editing multiple fields' do
 
       fill_in_multiple(:keyword)
       fill_in_multiple(:publisher)
-      fill_in_multiple(:identifier)
       fill_in_multiple(:related_url)
       fill_in_multiple(:subject)
       fill_in_multiple(:language)
@@ -72,7 +70,6 @@ RSpec.describe 'Editing multiple fields' do
 
       verify_multiple(:keyword)
       verify_multiple(:publisher)
-      verify_multiple(:identifier)
       verify_multiple(:related_url)
       verify_multiple(:subject)
       verify_multiple(:language)
