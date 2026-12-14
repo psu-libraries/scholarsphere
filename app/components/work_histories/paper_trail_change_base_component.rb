@@ -59,7 +59,7 @@ class WorkHistories::PaperTrailChangeBaseComponent < ApplicationComponent
     end
 
     def user_name
-      user.access_id.presence || I18n.t('dashboard.work_history.unknown_user')
+      user.access_id.presence || nil
     end
 
     def create?
