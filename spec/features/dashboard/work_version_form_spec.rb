@@ -285,7 +285,7 @@ RSpec.describe 'Publishing a work', with_user: :user do
       end
     end
 
-    context 'when selecting a work type that uses the data and code deposit pathway' do
+    context 'when selecting a work type that uses the data and code deposit pathway', :js do
       it 'shows only the fields for data and code works' do
         visit dashboard_form_work_versions_path
 
@@ -300,6 +300,10 @@ RSpec.describe 'Publishing a work', with_user: :user do
         it 'shows a checkbox for contains_human_subjects' do
           visit dashboard_form_work_versions_path
           FeatureHelpers::DashboardForm.fill_in_minimal_work_details_for_data_and_code_draft(metadata)
+          # rubocop:disable Lint/Debugger
+          page.save_page('tmp/capybara/dataset-form.html')
+          page.save_screenshot('tmp/capybara/dataset-form.png')
+          # rubocop:enable Lint/Debugger
 
           expect(page).to have_field('contains_human_subjects_checkbox', type: 'checkbox')
           check 'contains_human_subjects_checkbox'
