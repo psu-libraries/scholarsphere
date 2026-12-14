@@ -17,7 +17,6 @@ module FeatureHelpers
 
     def self.fill_in_minimal_work_details_for_data_and_code_draft(work_version_metadata)
       fill_in 'work_version_title', with: work_version_metadata[:title]
-      page.scroll_to(find_by_id('work_version_work_attributes_work_type')) if RSpec.current_example.metadata[:js]
       select Work::Types.display('dataset'), from: 'work_version_work_attributes_work_type'
     end
 

@@ -296,38 +296,10 @@ RSpec.describe 'Publishing a work', with_user: :user do
         expect(page).to have_no_field('work_version_identifier')
       end
 
-      context 'when selecting a dataset as the worktype', :js do
+      context 'when selecting a dataset as the worktype' do
         it 'shows a checkbox for contains_human_subjects' do
           visit dashboard_form_work_versions_path
-
           FeatureHelpers::DashboardForm.fill_in_minimal_work_details_for_data_and_code_draft(metadata)
-          page.execute_script <<~JS
-          const select = document.getElementById('work_version_work_attributes_work_type');
-          select.dispatchEvent(new Event('change', { bubbles: true }));
-
-expect(page).to have_css('#dataset-help-text', visible: true)
-          sleep 1
-          select = page.find_by_id('work_version_work_attributes_work_type')
-          warn "work_type value: #{select.value.inspect}"
-          expect(page.find_by_id('work_version_work_attributes_work_type').value).to eq('dataset')
-          FileUtils.mkdir_p('tmp/capybara')
-          # rubocop:disable Lint/Debugger
-
-          page.save_page('tmp/capybara/dataset-form.html')
-          page.save_screenshot('tmp/capybara/dataset-form.png')
-          # rubocop:enable Lint/Debugger
-
-          matches = page.all(:css, '#contains_human_subjects_checkbox', visible: :all)
-          warn "Checkbox matches: #{matches.size}"
-          matches.each do |field|
-            warn({
-              tag: field.tag_name,
-              type: field[:type],
-              name: field[:name],
-              disabled: field[:disabled],
-              visible: field.visible?
-            }.inspect)
-          end
 
           expect(page).to have_field('contains_human_subjects_checkbox', type: 'checkbox')
           check 'contains_human_subjects_checkbox'
@@ -336,7 +308,7 @@ expect(page).to have_css('#dataset-help-text', visible: true)
         end
       end
 
-      context 'when selecting code as the worktype', :js do
+      context 'when selecting code as the worktype' do
         it 'does not show a checkbox for contains_human_subjects' do
           visit dashboard_form_work_versions_path
 
