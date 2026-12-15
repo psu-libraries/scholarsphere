@@ -10,7 +10,6 @@ export default class extends Controller {
 
   toggleHelpText () {
     const value = this.workTypeSelectTarget.value
-    console.log('work-type toggle', value, this.datasetTarget)
     
     if (value === "instrument") {
       this.helpTextTarget.style.display = "block"
@@ -22,10 +21,12 @@ export default class extends Controller {
     } else {
       this.datasetTarget.style.display = "none"
     }
-    if (JSON.parse(this.data.get('oaTypesValue')).includes(value)) {
-      this.openAccessTarget.style.display = "block"
-    } else {
-      this.openAccessTarget.style.display = "none"
+    if (this.hasOpenAccessTarget) {
+      if (JSON.parse(this.data.get('oaTypesValue')).includes(value)) {
+        this.openAccessTarget.style.display = "block"
+      } else {
+        this.openAccessTarget.style.display = "none"
+      }
     }
   }
 }
