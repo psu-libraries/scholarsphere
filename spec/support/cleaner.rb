@@ -12,6 +12,9 @@ RSpec.configure do |config|
     DatabaseCleaner.clean_with(:truncation)
     Group.find_or_create_by(name: Group::PUBLIC_AGENT_NAME)
     Group.find_or_create_by(name: Group::AUTHORIZED_AGENT_NAME)
+    ResearchOrganization.find_or_create_by!(ror_id: ResearchOrganization::PENN_STATE_ROR_ID) do |org|
+      org.name = ResearchOrganization::PENN_STATE_NAME
+    end
   end
 
   config.after :suite do
