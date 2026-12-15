@@ -11,6 +11,7 @@ if [ "${RAILS_ENV:-development}" != "production" ]; then
   bundle exec rails solr:init
   bundle exec rails db:create db:migrate
   bundle exec rails db:seed:groups
+  bundle exec rails db:seed:research_organizations
 fi
 
 echo "starting rails"

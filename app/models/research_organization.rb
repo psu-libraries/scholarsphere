@@ -1,6 +1,9 @@
 # frozen_string_literal: true
 
 class ResearchOrganization < ApplicationRecord
+  PENN_STATE_ROR_ID = '04p491231'
+  PENN_STATE_NAME = 'Pennsylvania State University'
+
   has_many :authorship_affiliations,
            dependent: :destroy
 

@@ -28,4 +28,16 @@ RSpec.describe ResearchOrganization do
     it { is_expected.to validate_uniqueness_of(:ror_id).case_insensitive }
     it { is_expected.to validate_presence_of(:name) }
   end
+
+  describe '::PENN_STATE_ROR_ID' do
+    subject { described_class::PENN_STATE_ROR_ID }
+
+    it { is_expected.to eq('04p491231') }
+  end
+
+  describe '::PENN_STATE_NAME' do
+    subject { described_class::PENN_STATE_NAME }
+
+    it { is_expected.to eq('Pennsylvania State University') }
+  end
 end
