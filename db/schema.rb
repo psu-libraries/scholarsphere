@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_07_20_184058) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_15_174800) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_stat_statements"
@@ -186,6 +186,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_07_20_184058) do
     t.integer "version"
     t.index ["resource_type", "resource_id"], name: "index_legacy_identifiers_on_resource_type_and_resource_id"
     t.index ["version", "old_id"], name: "index_legacy_identifiers_on_version_and_old_id", unique: true
+  end
+
+  create_table "research_organizations", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
   end
 
   create_table "searches", id: :serial, force: :cascade do |t|
