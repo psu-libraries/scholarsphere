@@ -16,6 +16,11 @@ RSpec.describe ResearchOrganization do
     it { is_expected.to have_valid_factory(:research_organization) }
   end
 
+  describe 'associations' do
+    it { is_expected.to have_many(:authorship_affiliations).dependent(:destroy) }
+    it { is_expected.to have_many(:authorships).through(:authorship_affiliations) }
+  end
+
   describe 'validations' do
     subject { build(:research_organization) }
 
