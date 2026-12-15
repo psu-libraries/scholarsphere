@@ -23,6 +23,8 @@ RSpec.describe Authorship do
   describe 'associations' do
     it { is_expected.to belong_to(:resource) }
     it { is_expected.to belong_to(:actor).optional }
+    it { is_expected.to have_many(:authorship_affiliations).dependent(:destroy) }
+    it { is_expected.to have_many(:research_organizations).through(:authorship_affiliations) }
   end
 
   describe 'validations' do
