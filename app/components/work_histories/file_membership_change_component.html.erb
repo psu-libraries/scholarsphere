@@ -14,8 +14,10 @@
   </div>
 
   <p class="version-timeline__change-metadata">
-    <span class="version-timeline__change-timestamp"><%= timestamp %></span>
-    <%= t 'dashboard.work_history.by' %>
-    <span class="version-timeline__change-user"><%= user_name %></span>
+      <span class="version-timeline__change-timestamp"><%= timestamp %></span>
+    <% if user_name %>
+      <%= t 'dashboard.work_history.by' %>
+      <span class="version-timeline__change-user"><%= user_name %></span>
+    <% end %>
   </p>
 </li>

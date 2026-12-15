@@ -31,7 +31,9 @@ class CurationTaskClient
       Submission.create(record)
       work_version.sent_for_curation_at = Time.zone.now
       ActorMailer.with(actor: work_version.depositor, resource: work_version).curation_requested.deliver_later
-      work_version.save!
+      PaperTrail.request(enabled: false) do
+        work_version.save!
+      end
     rescue Airrecord::Error => e
       raise CurationError.new(e)
     end

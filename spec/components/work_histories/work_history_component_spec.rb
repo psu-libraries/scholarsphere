@@ -67,7 +67,7 @@ RSpec.describe WorkHistories::WorkHistoryComponent, :versioning, type: :componen
       it 'renders a null user' do
         work # Implicitly create all user records via the `let`s
 
-        expect(result.css("#work_version_changes_#{v1.id}").text).to include '[unknown user]'
+        expect(result.css("#work_version_changes_#{v1.id}").text).not_to include 'by'
       end
     end
 
