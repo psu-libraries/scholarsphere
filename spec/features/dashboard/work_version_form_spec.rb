@@ -285,7 +285,7 @@ RSpec.describe 'Publishing a work', with_user: :user do
       end
     end
 
-    context 'when selecting a work type that uses the data and code deposit pathway', :js do
+    context 'when selecting a work type that uses the data and code deposit pathway' do
       it 'shows only the fields for data and code works' do
         visit dashboard_form_work_versions_path
 
@@ -296,7 +296,7 @@ RSpec.describe 'Publishing a work', with_user: :user do
         expect(page).to have_no_field('work_version_identifier')
       end
 
-      context 'when selecting a dataset as the worktype' do
+      context 'when selecting a dataset as the worktype', :js do
         it 'shows a checkbox for contains_human_subjects' do
           visit dashboard_form_work_versions_path
           FeatureHelpers::DashboardForm.fill_in_minimal_work_details_for_data_and_code_draft(metadata)
@@ -312,7 +312,7 @@ RSpec.describe 'Publishing a work', with_user: :user do
         end
       end
 
-      context 'when selecting code as the worktype' do
+      context 'when selecting code as the worktype', :js do
         it 'does not show a checkbox for contains_human_subjects' do
           visit dashboard_form_work_versions_path
 
@@ -613,6 +613,13 @@ RSpec.describe 'Publishing a work', with_user: :user do
         expect(page).to have_no_field('work_version_source')
         expect(page).to have_no_field('work_version_version_name')
         expect(page).to have_field('work_version_model')
+      end
+
+      it 'displays helper text about the instrument', :js do
+        visit dashboard_form_work_versions_path
+
+        FeatureHelpers::DashboardForm.fill_in_minimal_work_details_for_instrument_draft(metadata)
+        expect(page).to have_content('Use the instrument name as the work title')
       end
 
       context 'when saving as draft and exiting' do
