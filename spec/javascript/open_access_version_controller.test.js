@@ -52,7 +52,7 @@ describe('OpenAccessVersionController', () => {
         <div class="form-wrapper">
           <div data-target="open-access-version.loading" class="d-flex align-items-center mb-2">
             <div class="spinner-border m-4" role="status" aria-hidden="true"></div>
-            <span>Determining open access version</span>
+            <span>Determining article version of file</span>
           </div>
 
           <div data-target="open-access-version.controls" class="d-none">

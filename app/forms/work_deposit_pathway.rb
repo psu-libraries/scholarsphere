@@ -88,6 +88,10 @@ class WorkDepositPathway
     Work::Types.grad_culminating_experiences.include?(work_type)
   end
 
+  def scholarly_works?
+    Work::Types.scholarly_works.include?(work_type)
+  end
+
   def fields_to_reset(original_work_type)
     pathway_fields(original_work_type) - pathway_fields(work_type)
   end
@@ -97,10 +101,6 @@ class WorkDepositPathway
     attr_reader :resource
 
     delegate :work_type, to: :resource
-
-    def scholarly_works?
-      Work::Types.scholarly_works.include?(work_type)
-    end
 
     def pathway_fields(work_type)
       module_mapping = {
@@ -281,8 +281,6 @@ class WorkDepositPathway
         def self.form_fields
           WorkVersionDetails::COMMON_FIELDS.union(
             %w{
-              publisher_statement
-              identifier
               based_near
               source
               version_name
@@ -308,8 +306,6 @@ class WorkDepositPathway
           WorkVersionDetails::COMMON_FIELDS.union(
             %w{
               title
-              publisher_statement
-              identifier
               subject
               publisher
               subtitle

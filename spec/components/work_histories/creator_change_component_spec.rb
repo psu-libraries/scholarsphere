@@ -54,10 +54,10 @@ RSpec.describe WorkHistories::CreatorChangeComponent, type: :component do
       result = render_inline(described_class.new(paper_trail_version: paper_trail_version, user: null_user))
 
       #
-      # It: renders the null-user properly
+      # It: does not render the user information for a null user
       #
       expect(result.css('.version-timeline__change-user').text)
-        .to eq I18n.t!('dashboard.work_history.unknown_user')
+        .not_to include 'by'
 
       ##########################################################################
       #

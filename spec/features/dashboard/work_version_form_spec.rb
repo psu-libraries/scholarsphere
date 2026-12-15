@@ -59,7 +59,6 @@ RSpec.describe 'Publishing a work', with_user: :user do
           expect(new_work_version.version_number).to eq 1
           expect(new_work_version.title).to eq metadata[:title]
           expect(new_work_version.description).to eq metadata[:description]
-          expect(new_work_version.publisher_statement).to eq metadata[:publisher_statement]
           expect(new_work_version.published_date).to eq metadata[:published_date]
           expect(new_work_version.keyword).to eq [metadata[:keyword]]
           expect(new_work_version.subtitle).to eq metadata[:subtitle]
@@ -68,7 +67,6 @@ RSpec.describe 'Publishing a work', with_user: :user do
           expect(new_work_version.subject).to eq [metadata[:subject]]
           expect(new_work_version.language).to eq [metadata[:language]]
           expect(new_work_version.related_url).to eq [metadata[:related_url]]
-          expect(new_work_version.identifier).to eq [metadata[:identifier]]
           expect(new_work_version.based_near).to eq [metadata[:based_near]]
           expect(new_work_version.source).to eq [metadata[:source]]
 
@@ -93,7 +91,6 @@ RSpec.describe 'Publishing a work', with_user: :user do
             expect(SolrIndexingJob).to have_received(:perform_later).once
 
             expect(new_work_version.description).to be_nil
-            expect(new_work_version.publisher_statement).to be_nil
             expect(new_work_version.published_date).to be_nil
             expect(new_work_version.keyword).to be_empty
             expect(new_work_version.subtitle).to be_nil
@@ -102,7 +99,6 @@ RSpec.describe 'Publishing a work', with_user: :user do
             expect(new_work_version.subject).to be_empty
             expect(new_work_version.language).to be_empty
             expect(new_work_version.related_url).to be_empty
-            expect(new_work_version.identifier).to be_empty
             expect(new_work_version.based_near).to be_empty
             expect(new_work_version.source).to be_empty
           end
@@ -135,6 +131,8 @@ RSpec.describe 'Publishing a work', with_user: :user do
         expect(page).to have_no_field('work_version_based_near')
         expect(page).to have_no_field('work_version_source')
         expect(page).to have_no_field('work_version_version_name')
+        expect(page).to have_no_field('work_version_publisher_statement')
+        expect(page).to have_no_field('work_version_identifier')
       end
 
       context 'when saving as draft and exiting' do
@@ -182,7 +180,6 @@ RSpec.describe 'Publishing a work', with_user: :user do
           expect(new_work_version.version_number).to eq 1
           expect(new_work_version.title).to eq metadata[:title]
           expect(new_work_version.description).to eq metadata[:description]
-          expect(new_work_version.publisher_statement).to eq metadata[:publisher_statement]
           expect(new_work_version.published_date).to eq metadata[:published_date]
           expect(new_work_version.keyword).to eq [metadata[:keyword]]
           expect(new_work_version.subtitle).to eq metadata[:subtitle]
@@ -190,7 +187,6 @@ RSpec.describe 'Publishing a work', with_user: :user do
           expect(new_work_version.subject).to eq [metadata[:subject]]
           expect(new_work_version.language).to eq [metadata[:language]]
           expect(new_work_version.related_url).to eq [metadata[:related_url]]
-          expect(new_work_version.identifier).to eq [metadata[:identifier]]
 
           expect(page).to have_current_path(dashboard_form_contributors_path('work_version', new_work_version))
           expect(SolrIndexingJob).to have_received(:perform_later).at_least(:twice)
@@ -757,7 +753,6 @@ RSpec.describe 'Publishing a work', with_user: :user do
         expect(work_version.version_number).to eq 1
         expect(work_version.title).to eq metadata[:title]
         expect(work_version.description).to eq metadata[:description]
-        expect(work_version.publisher_statement).to eq metadata[:publisher_statement]
         expect(work_version.published_date).to eq metadata[:published_date]
         expect(work_version.keyword).to eq [metadata[:keyword]]
         expect(work_version.subtitle).to eq metadata[:subtitle]
@@ -766,7 +761,6 @@ RSpec.describe 'Publishing a work', with_user: :user do
         expect(work_version.subject).to eq [metadata[:subject]]
         expect(work_version.language).to eq [metadata[:language]]
         expect(work_version.related_url).to eq [metadata[:related_url]]
-        expect(work_version.identifier).to eq [metadata[:identifier]]
         expect(work_version.based_near).to eq [metadata[:based_near]]
         expect(work_version.source).to eq [metadata[:source]]
 
@@ -1522,7 +1516,6 @@ RSpec.describe 'Publishing a work', with_user: :user do
         expect(page).to have_field('work_version_based_near')
         expect(page).to have_field('work_version_source')
         expect(page).to have_field('work_version_version_name')
-        expect(page).to have_field('work_version_publisher_statement')
         expect(page).to have_field('work_version_work_attributes_visibility_open')
         expect(page).to have_field('work_version_work_attributes_visibility_authenticated')
       end
@@ -1683,7 +1676,6 @@ RSpec.describe 'Publishing a work', with_user: :user do
       expect(version.version_number).to eq 1
       expect(version.title).to eq different_metadata[:title]
       expect(version.description).to eq different_metadata[:description]
-      expect(version.publisher_statement).to eq different_metadata[:publisher_statement]
       expect(version.published_date).to eq different_metadata[:published_date]
       expect(version.keyword).to eq [different_metadata[:keyword]]
       expect(version.publisher).to eq [different_metadata[:publisher]]
@@ -1805,7 +1797,6 @@ RSpec.describe 'Publishing a work', with_user: :user do
       expect(version.version_number).to eq 1
       expect(version.title).to eq different_metadata[:title]
       expect(version.description).to eq different_metadata[:description]
-      expect(version.publisher_statement).to eq different_metadata[:publisher_statement]
       expect(version.published_date).to eq different_metadata[:published_date]
       expect(version.keyword).to eq [different_metadata[:keyword]]
       expect(version.publisher).to eq [different_metadata[:publisher]]
