@@ -15,6 +15,9 @@ class Authorship < ApplicationRecord
            through: :authorship_affiliations
 
   accepts_nested_attributes_for :actor
+  accepts_nested_attributes_for :authorship_affiliations,
+                                allow_destroy: true,
+                                reject_if: proc { |attrs| attrs['research_organization_id'].blank? }
 
   validates :display_name,
             :position,
@@ -52,6 +55,13 @@ class Authorship < ApplicationRecord
 
   def orcid
     actor.try(:orcid)
+  end
+
+  def default_authorship_affiliations
+    return authorship_affiliations if authorship_affiliations.any?
+    return [] if psu_id.blank?
+
+    [authorship_affiliations.build(research_organization: ResearchOrganization.penn_state)]
   end
 
   # Force changed_by_system to a boolean

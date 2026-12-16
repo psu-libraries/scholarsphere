@@ -42,6 +42,11 @@ module Dashboard
                         :surname,
                         :psu_id,
                         :orcid
+                      ],
+                      authorship_affiliations_attributes: [
+                        :id,
+                        :research_organization_id,
+                        :_destroy
                       ]
                     ])
         end
