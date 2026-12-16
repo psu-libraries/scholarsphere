@@ -55,7 +55,8 @@
                             {
                               class: 'form-check-input',
                               id: 'contains_human_subjects_checkbox',
-                              disabled: local_assigns[:work_type_disabled]
+                              disabled: !current_user.admin? &&
+                                (local_assigns[:work_type_disabled] || form.object.contains_human_subjects)
                             },
                             'true',
                             'false' %>

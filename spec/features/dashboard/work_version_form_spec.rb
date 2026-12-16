@@ -844,6 +844,30 @@ RSpec.describe 'Publishing a work', with_user: :user do
       end
     end
 
+    context 'when human subjects is already true', :js do
+      before do
+        work_version.work.update!(contains_human_subjects: true)
+      end
+
+      it 'disables the open access checkbox' do
+        visit dashboard_form_work_version_type_path(work_version)
+        FeatureHelpers::DashboardForm.fill_in_minimal_work_details_for_data_and_code_draft(metadata)
+
+        expect(page).to have_field('contains_human_subjects_checkbox', type: 'checkbox', disabled: true, checked: true)
+      end
+
+      context 'when the user is an admin' do
+        let(:user) { create(:user, :admin) }
+
+        it 'displays the open access checkbox without disabling it' do
+          visit dashboard_form_work_version_type_path(work_version)
+          FeatureHelpers::DashboardForm.fill_in_minimal_work_details_for_data_and_code_draft(metadata)
+
+          expect(page).to have_field('contains_human_subjects_checkbox', type: 'checkbox', disabled: false, checked: true)
+        end
+      end
+    end
+
     context 'when editing a non-initial draft version', :js do
       let(:work) { create(:work, work_type: 'article', versions_count: 2, has_draft: true) }
 
