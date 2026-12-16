@@ -23,7 +23,7 @@ class BuildNewWorkVersion
 
     # Copy over creators
     previous_version.creators.each do |previous_creation|
-      new_version.creators.build(
+      new_creator = new_version.creators.build(
         actor_id: previous_creation.actor_id,
         display_name: previous_creation.display_name,
         given_name: previous_creation.given_name,
@@ -33,6 +33,12 @@ class BuildNewWorkVersion
         instance_token: previous_creation.instance_token,
         changed_by_system: true # mute papertrail for this change
       )
+
+      previous_creation.authorship_affiliations.each do |previous_affiliation|
+        new_creator.authorship_affiliations.build(
+          research_organization_id: previous_affiliation.research_organization_id
+        )
+      end
     end
 
     new_version

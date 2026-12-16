@@ -19,10 +19,12 @@ RSpec.describe BuildNewWorkVersion, type: :model do
 
   let(:initial_creation) { initial_work_version.creators.first }
   let(:creator) { initial_creation.actor }
+  let(:research_organization) { create(:research_organization) }
 
   before do
     initial_file_membership.update!(title: 'overridden-title.png')
     initial_creation.update!(display_name: 'My Creator Name', position: 100)
+    create(:authorship_affiliation, authorship: initial_creation, research_organization: research_organization)
   end
 
   describe '.call' do
@@ -52,6 +54,7 @@ RSpec.describe BuildNewWorkVersion, type: :model do
         expect(creation.actor).to eq creator
         expect(creation.position).to eq 100
         expect(creation.instance_token).to eq initial_creation.instance_token
+        expect(creation.authorship_affiliations.map(&:research_organization_id)).to contain_exactly(research_organization.id)
       end
     end
 
@@ -71,10 +74,11 @@ RSpec.describe BuildNewWorkVersion, type: :model do
           new_version.save!
         }.to change(WorkVersion, :count).by(1)
           .and change(FileVersionMembership, :count).by(1)
-          .and change(FileResource, :count).by(0)
+          .and change(AuthorshipAffiliation, :count).by(1)
 
         new_version.reload
         expect(new_version.file_resources).to contain_exactly(file_resource)
+        expect(new_version.creators.first.research_organizations).to contain_exactly(research_organization)
       end
     end
   end
