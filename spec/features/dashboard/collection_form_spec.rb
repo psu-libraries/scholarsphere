@@ -129,6 +129,7 @@ RSpec.describe 'Creating and editing collections', :inline_jobs, with_user: :use
       expect(SolrIndexingJob).to have_received(:perform_later).once
 
       expect(new_collection.creators.map(&:surname)).to contain_exactly('Kiessling', actor.surname)
+      expect(new_collection.creators.all? { |c| c.research_organizations.include?(ResearchOrganization.penn_state) }).to be true
       expect(new_collection.works).to be_empty
 
       #

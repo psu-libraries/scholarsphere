@@ -839,6 +839,7 @@ RSpec.describe 'Publishing a work', with_user: :user do
           expect(page).to have_field('Family Name')
           expect(page).to have_field('Email')
           expect(page).to have_content("Access Account: #{actor.psu_id}")
+          expect(page).to have_field('Affiliation', with: ResearchOrganization::PENN_STATE_NAME, readonly: true)
         end
 
         expect(page).to have_no_button('Request Curation')
@@ -850,6 +851,7 @@ RSpec.describe 'Publishing a work', with_user: :user do
         work_version.reload
         expect(work_version.creators.map(&:actor)).to contain_exactly(actor)
         expect(work_version.creators.map(&:display_name)).to contain_exactly(actor.display_name)
+        expect(work_version.creators.first.research_organizations).to contain_exactly(ResearchOrganization.penn_state)
         expect(work_version.contributor).to eq [metadata[:contributor]]
 
         expect(page).to have_current_path(dashboard_form_files_path(work_version))
@@ -885,6 +887,7 @@ RSpec.describe 'Publishing a work', with_user: :user do
           expect(page).to have_content('Creator 2')
           expect(page).to have_field('Display Name', count: 2)
           expect(page).to have_content('Access Account: ajk5603')
+          expect(page).to have_field('Affiliation', with: ResearchOrganization::PENN_STATE_NAME, readonly: true, count: 2)
         end
 
         FeatureHelpers::DashboardForm.save_and_continue
@@ -892,8 +895,10 @@ RSpec.describe 'Publishing a work', with_user: :user do
         work_version.reload
         expect(work_version.creators[0].actor).to be_present
         expect(work_version.creators[0].display_name).to eq(actor.display_name)
+        expect(work_version.creators[0].research_organizations).to contain_exactly(ResearchOrganization.penn_state)
         expect(work_version.creators[1].actor).to be_present
         expect(work_version.creators[1].display_name).to eq('Alex Kiessling')
+        expect(work_version.creators[1].research_organizations).to contain_exactly(ResearchOrganization.penn_state)
 
         expect(page).to have_current_path(dashboard_form_files_path(work_version))
         expect(SolrIndexingJob).to have_received(:perform_later).once
@@ -1009,6 +1014,7 @@ RSpec.describe 'Publishing a work', with_user: :user do
         end
 
         within(page.find_all('.nested-fields').last) do
+          expect(page).to have_no_field('Affiliation')
           fill_in('Display Name', with: "#{metadata[:given_name]} #{metadata[:surname]}")
           fill_in('Given Name', with: metadata[:given_name])
           fill_in('Family Name', with: metadata[:surname])
@@ -1023,6 +1029,7 @@ RSpec.describe 'Publishing a work', with_user: :user do
         expect(work_version.creators[1].actor).not_to be_present
         expect(work_version.creators[1].given_name).to eq(metadata[:given_name])
         expect(work_version.creators[1].surname).to eq(metadata[:surname])
+        expect(work_version.creators[1].research_organizations).to be_empty
 
         expect(page).to have_current_path(dashboard_form_files_path(work_version))
         expect(SolrIndexingJob).to have_received(:perform_later).once
