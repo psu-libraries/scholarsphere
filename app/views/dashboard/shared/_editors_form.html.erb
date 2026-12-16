@@ -17,7 +17,12 @@
   <%= hidden_field_tag 'form_id', editors_form_id %>
   <%= render FormErrorMessageComponent.new(form: form) %>
 
+  <p><strong><%= t('.edit_users_heading') %></strong></p>
+  <p><%= t('.edit_users_description', type: type) %></p>
   <%= render 'form_fields/multi_text', form: form, attribute: :edit_users %>
+
+  <p><strong><%= t('.edit_groups_heading') %></strong></p>
+  <p><%= t('.edit_groups_description', type: type).html_safe %></p>
   <% if current_user.admin? %>
     <%= render 'form_fields/multi_text',
                form: form,
