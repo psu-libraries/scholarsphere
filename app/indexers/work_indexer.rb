@@ -9,15 +9,10 @@ class WorkIndexer
   def self.call(work, commit: false, reload: false)
     work.reload if reload
 
-    work.versions.map do |version|
-      IndexingService.add_document(version.to_solr, commit: false)
-    end
+    documents = work.versions.map(&:to_solr) +
+      work.collections.map(&:to_solr) +
+      [work.to_solr]
 
-    work.collections.map do |collection|
-      IndexingService.add_document(collection.to_solr, commit: false)
-    end
-
-    IndexingService.add_document(work.to_solr, commit: commit)
-    Blacklight.default_index.connection.commit if commit
+    IndexingService.add_documents(documents, commit: commit)
   end
 end

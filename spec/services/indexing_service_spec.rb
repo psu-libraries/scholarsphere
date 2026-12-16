@@ -25,6 +25,34 @@ RSpec.describe IndexingService, type: :service do
     end
   end
 
+  describe '.add_documents' do
+    let(:documents) { [{ id: SecureRandom.uuid }, { id: SecureRandom.uuid }] }
+
+    context 'without calling commit' do
+      it 'indexes the documents into Solr and does NOT commit' do
+        expect {
+          described_class.add_documents(documents)
+        }.not_to(change { index_count })
+      end
+    end
+
+    context 'when calling commit' do
+      it 'indexes all documents into Solr in a single batch' do
+        expect {
+          described_class.add_documents(documents, commit: true)
+        }.to change { index_count }.by(2)
+      end
+    end
+
+    context 'when documents is empty' do
+      it 'does not call Solr' do
+        allow(Blacklight.default_index.connection).to receive(:add)
+        described_class.add_documents([], commit: true)
+        expect(Blacklight.default_index.connection).not_to have_received(:add)
+      end
+    end
+  end
+
   describe '.delete_document' do
     let(:id) { SecureRandom.uuid }
 

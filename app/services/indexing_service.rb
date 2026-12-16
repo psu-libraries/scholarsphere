@@ -10,6 +10,16 @@ class IndexingService
       connection.commit if commit
     end
 
+    # @param [Array<Hash>]
+    # @param [Boolean]
+    def add_documents(documents, commit: false)
+      return if documents.empty?
+
+      connection = Blacklight.default_index.connection
+      connection.add(documents)
+      connection.commit if commit
+    end
+
     # @param [String]
     # @param [Boolean]
     def delete_document(id, commit: false)
