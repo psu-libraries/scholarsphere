@@ -105,7 +105,7 @@
         <%= form.fields_for :authorship_affiliations, form.object.default_authorship_affiliations do |affiliation_fields| %>
           <%= affiliation_fields.hidden_field :research_organization_id %>
           <div class="row">
-            <div class="col-12">
+            <div class="col-6">
               <div class="mb-3 has-float-label">
                 <%= text_field_tag nil,
                                    affiliation_fields.object.research_organization&.name,

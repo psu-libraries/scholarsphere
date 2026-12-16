@@ -26,7 +26,7 @@ class ResearchOrganization < ApplicationRecord
             presence: true
 
   def self.penn_state
-    find_by(ror_id: PENN_STATE_ROR_ID) || create_or_find_by!(ror_id: PENN_STATE_ROR_ID) do |org|
+    find_or_create_by!(ror_id: PENN_STATE_ROR_ID) do |org|
       org.name = PENN_STATE_NAME
     end
   end
