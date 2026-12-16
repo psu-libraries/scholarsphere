@@ -98,4 +98,18 @@ RSpec.describe ActorMailer do
       expect(mail.body.raw_source).to match(/has been submitted to ScholarSphere curators for review/)
     end
   end
+
+  describe '#human_subjects_curation' do
+    subject(:mail) { described_class.with(actor: actor, resource: resource).human_subjects_curation }
+
+    let(:resource) { create(:work_version) }
+
+    it 'sends an email to the user' do
+      expect(mail.subject).to match(I18n.t('mailers.actor.human_subjects_curation.subject'))
+      expect(mail.to).to contain_exactly(actor.email)
+      expect(mail.from).to contain_exactly(Rails.configuration.contact_email)
+      expect(mail.body.raw_source).to match(/#{actor.display_name}/)
+      expect(mail.body.raw_source).to match(/human participants in your research./)
+    end
+  end
 end

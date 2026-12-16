@@ -1,0 +1,14 @@
+<div class="mb-3 mt-5">
+  <div class="keyline keyline--left">
+    <h4><%= t '.header' %></h4>
+  </div>
+  <div>
+    <% unless @resource.draft_curation_requested %>
+      <div>
+        <%= t('.description_html') %>
+      </div>
+    <% else %>
+      <strong><%= t '.curation_requested' %> <a href="/incidents/new"><%= t '.contact' %></a></strong>
+    <% end %>
+  </div>
+</div>

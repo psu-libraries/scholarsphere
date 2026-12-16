@@ -37,7 +37,8 @@ module Dashboard
                     :open_access_upload,
                     work_attributes: [
                       :id,
-                      :work_type
+                      :work_type,
+                      :contains_human_subjects
                     ])
         end
 

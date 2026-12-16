@@ -10,6 +10,14 @@ RSpec.describe AllowPublishService, type: :service do
 
   describe '#allow?' do
     context 'when the resource is a work' do
+      context 'when the work type is a dataset that involves human subjects' do
+        before { allow(resource).to receive_messages(work_type: 'dataset', contains_human_subjects: true) }
+
+        it 'returns false' do
+          expect(service.allow?(current_user: regular_user)).to be false
+        end
+      end
+
       context 'when draft curation is requested' do
         before { allow(resource).to receive(:draft_curation_requested).and_return(true) }
 

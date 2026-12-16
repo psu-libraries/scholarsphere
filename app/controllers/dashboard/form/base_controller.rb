@@ -86,6 +86,11 @@ module Dashboard
           end
         end
 
+        helper_method :require_curation?
+        def require_curation?
+          deposit_pathway.human_subjects? && in_publish_edit_action?
+        end
+
         helper_method :allow_curation?
         def allow_curation?
           deposit_pathway.allows_curation_request? && in_publish_edit_action?

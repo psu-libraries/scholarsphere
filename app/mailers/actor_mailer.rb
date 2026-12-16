@@ -49,6 +49,14 @@ class ActorMailer < ApplicationMailer
     )
   end
 
+  def human_subjects_curation
+    mail(
+      to: @actor.email,
+      from: Rails.configuration.contact_email,
+      subject: ::I18n.t('mailers.actor.human_subjects_curation.subject')
+    )
+  end
+
   private
 
     def set_actor

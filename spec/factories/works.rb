@@ -93,4 +93,8 @@ FactoryBot.define do
   trait(:general) do
     work_type { 'audio' }
   end
+
+  trait(:dataset) do
+    work_type { 'dataset' }
+  end
 end

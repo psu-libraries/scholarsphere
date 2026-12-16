@@ -21,4 +21,8 @@ class ActorMailerPreview < ActionMailer::Preview
   def curation_requested
     ActorMailer.with(actor: Actor.first, resource: Work.last).curation_requested
   end
+
+  def human_subjects_curation
+    ActorMailer.with(actor: Actor.first, resource: Work.last).human_subjects_curation
+  end
 end

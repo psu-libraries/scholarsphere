@@ -319,6 +319,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_175930) do
     t.datetime "updated_at", null: false
     t.uuid "uuid", default: -> { "uuid_generate_v4()" }
     t.string "work_type"
+    t.boolean "contains_human_subjects"
     t.index ["depositor_id"], name: "index_works_on_depositor_id"
     t.index ["proxy_id"], name: "index_works_on_proxy_id"
   end

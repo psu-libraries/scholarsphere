@@ -1,7 +1,7 @@
 import { Controller } from 'stimulus'
 
 export default class extends Controller {
-  static targets = ['workTypeSelect', 'helpText', 'openAccess']
+  static targets = ['workTypeSelect', 'helpText', 'openAccess', 'dataset']
 
   connect () {
     this.toggleHelpText()
@@ -10,16 +10,23 @@ export default class extends Controller {
 
   toggleHelpText () {
     const value = this.workTypeSelectTarget.value
-
+    
     if (value === "instrument") {
       this.helpTextTarget.style.display = "block"
     } else {
       this.helpTextTarget.style.display = "none"
     }
-    if (JSON.parse(this.data.get('oaTypesValue')).includes(value)) {
-      this.openAccessTarget.style.display = "block"
+    if (value === "dataset") {
+      this.datasetTarget.style.display = "block"
     } else {
-      this.openAccessTarget.style.display = "none"
+      this.datasetTarget.style.display = "none"
+    }
+    if (this.hasOpenAccessTarget) {
+      if (JSON.parse(this.data.get('oaTypesValue')).includes(value)) {
+        this.openAccessTarget.style.display = "block"
+      } else {
+        this.openAccessTarget.style.display = "none"
+      }
     }
   }
 }
