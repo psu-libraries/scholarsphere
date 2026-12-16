@@ -8,6 +8,12 @@ class Authorship < ApplicationRecord
              inverse_of: :authorships,
              optional: true
 
+  has_many :authorship_affiliations,
+           dependent: :destroy
+
+  has_many :research_organizations,
+           through: :authorship_affiliations
+
   accepts_nested_attributes_for :actor
 
   validates :display_name,

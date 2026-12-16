@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_08_154355) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_15_175930) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_stat_statements"
@@ -65,6 +65,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_154355) do
     t.datetime "created_at", null: false
     t.string "read_only_message"
     t.datetime "updated_at", null: false
+  end
+
+  create_table "authorship_affiliations", force: :cascade do |t|
+    t.bigint "authorship_id", null: false
+    t.bigint "research_organization_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["authorship_id", "research_organization_id"], name: "index_authorship_affiliations_on_authorship_and_organization", unique: true
+    t.index ["authorship_id"], name: "index_authorship_affiliations_on_authorship_id"
+    t.index ["research_organization_id"], name: "index_authorship_affiliations_on_research_organization_id"
   end
 
   create_table "authorships", force: :cascade do |t|
@@ -188,6 +198,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_154355) do
     t.index ["version", "old_id"], name: "index_legacy_identifiers_on_version_and_old_id", unique: true
   end
 
+  create_table "research_organizations", force: :cascade do |t|
+    t.string "ror_id", null: false
+    t.string "name", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["ror_id"], name: "index_research_organizations_on_ror_id", unique: true
+  end
+
   create_table "searches", id: :serial, force: :cascade do |t|
     t.datetime "created_at", precision: nil, null: false
     t.binary "query_params"
@@ -308,6 +326,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_154355) do
 
   add_foreign_key "accessibility_check_results", "file_resources", on_delete: :cascade
   add_foreign_key "api_tokens", "external_apps", column: "application_id"
+  add_foreign_key "authorship_affiliations", "authorships"
+  add_foreign_key "authorship_affiliations", "research_organizations"
   add_foreign_key "authorships", "actors"
   add_foreign_key "collection_work_memberships", "collections"
   add_foreign_key "collection_work_memberships", "works"

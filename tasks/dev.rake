@@ -9,5 +9,6 @@ namespace :dev do
     Scholarsphere::Cleaner.clean
     Rake::Task['db:seed:development:api_tokens'].invoke
     Rake::Task['db:seed:groups'].invoke
+    Rake::Task['db:seed:research_organizations'].invoke
   end
 end
