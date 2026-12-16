@@ -13,11 +13,11 @@ class Shrine::ThumbnailJob < ApplicationJob
     if record.thumbnail_upload.present?
       # If the created record is a thumbnail uploaded by a user,
       # then the associated resource needs to be reindexed
-      record.thumbnail_upload.resource.update_index
+      SolrIndexingJob.perform_later(record.thumbnail_upload.resource)
     else
       # Update WorkVersions' solr docs with thumbnail url when
       # thumbnail is auto-generated from a WorkVersion upload
-      record.work_versions.each(&:update_index)
+      record.work_versions.each { |work_version| SolrIndexingJob.perform_later(work_version) }
     end
   rescue Shrine::AttachmentChanged, ActiveRecord::RecordNotFound
     # attachment has changed or record has been deleted, nothing to do
