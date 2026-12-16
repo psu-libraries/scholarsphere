@@ -75,6 +75,7 @@ RSpec.describe WorkIndexer, :inline_jobs do
 
   context 'when indexing a work' do
     let!(:work) { create(:work, has_draft: false) }
+    let!(:collection) { create(:collection, works: [work]) }
 
     it 'sends versions, collections, and work in a single batch' do
       allow(IndexingService).to receive(:add_documents).and_call_original
@@ -84,6 +85,7 @@ RSpec.describe WorkIndexer, :inline_jobs do
       expect(IndexingService).to have_received(:add_documents).with(
         array_including(
           hash_including(id: work.versions.first.uuid),
+          hash_including(id: collection.uuid),
           hash_including(id: work.uuid)
         ),
         commit: true
