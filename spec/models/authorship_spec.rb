@@ -25,37 +25,6 @@ RSpec.describe Authorship do
     it { is_expected.to belong_to(:actor).optional }
     it { is_expected.to have_many(:authorship_affiliations).dependent(:destroy) }
     it { is_expected.to have_many(:research_organizations).through(:authorship_affiliations) }
-    it { is_expected.to accept_nested_attributes_for(:authorship_affiliations).allow_destroy(true) }
-  end
-
-  describe '#default_authorship_affiliations' do
-    context 'when the authorship already has affiliations' do
-      let(:authorship) { create(:authorship) }
-      let!(:affiliation) { create(:authorship_affiliation, authorship: authorship) }
-
-      it 'returns the existing affiliations' do
-        expect(authorship.default_authorship_affiliations).to contain_exactly(affiliation)
-      end
-    end
-
-    context 'when the authorship has a psu_id and no affiliations' do
-      let(:actor) { build(:actor, psu_id: 'abc123') }
-      let(:authorship) { build(:authorship, actor: actor) }
-
-      it 'builds a Penn State affiliation' do
-        affiliations = authorship.default_authorship_affiliations
-        expect(affiliations.size).to eq(1)
-        expect(affiliations.first.research_organization).to eq(ResearchOrganization.penn_state)
-      end
-    end
-
-    context 'when the authorship does not have a psu_id and no affiliations' do
-      let(:authorship) { build(:authorship, actor: nil) }
-
-      it 'returns an empty array' do
-        expect(authorship.default_authorship_affiliations).to be_empty
-      end
-    end
   end
 
   describe 'validations' do

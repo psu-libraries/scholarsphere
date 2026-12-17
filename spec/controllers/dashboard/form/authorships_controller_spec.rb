@@ -62,7 +62,7 @@ RSpec.describe Dashboard::Form::AuthorshipsController do
 
         it 'does not render the affiliation field' do
           expect(response.body).not_to include(ResearchOrganization::PENN_STATE_NAME)
-          expect(response.body).not_to include('authorship_affiliations_attributes')
+          expect(response.body).not_to include('Affiliation')
         end
       end
     end
