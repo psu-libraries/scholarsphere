@@ -929,6 +929,11 @@ RSpec.describe 'Publishing a work', with_user: :user do
           expect(page).to have_content('Creator 2')
           expect(page).to have_field('Display Name', count: 2)
           expect(page).to have_content('ORCiD: 0000-0001-8485-6532')
+          expect(page).to have_field('Affiliation', count: 1)
+        end
+
+        within(page.find_all('.nested-fields').last) do
+          expect(page).to have_no_field('Affiliation')
         end
 
         FeatureHelpers::DashboardForm.save_and_continue
@@ -936,8 +941,10 @@ RSpec.describe 'Publishing a work', with_user: :user do
         work_version.reload
         expect(work_version.creators[0].actor).to be_present
         expect(work_version.creators[0].display_name).to eq(actor.display_name)
+        expect(work_version.creators[0].research_organizations).to contain_exactly(ResearchOrganization.penn_state)
         expect(work_version.creators[1].actor).to be_present
         expect(work_version.creators[1].display_name).to eq('Dr. Adam Wead')
+        expect(work_version.creators[1].research_organizations).to be_empty
 
         expect(page).to have_current_path(dashboard_form_files_path(work_version))
         expect(SolrIndexingJob).to have_received(:perform_later).once
@@ -1086,6 +1093,28 @@ RSpec.describe 'Publishing a work', with_user: :user do
 
         expect(work_version.reload.creators.map(&:display_name)).to eq(['Creator B', 'Creator A'])
         expect(SolrIndexingJob).to have_received(:perform_later).once
+      end
+    end
+
+    context 'when re-saving a PSU creator that already has a Penn State affiliation' do
+      let(:work_version) { create(:work_version, :initial_draft) }
+      let!(:creator) { create(:authorship, resource: work_version, actor: actor) }
+
+      before do
+        create(:authorship_affiliation,
+               authorship: creator,
+               research_organization: ResearchOrganization.penn_state)
+      end
+
+      it 'saves without creating duplicate affiliations' do
+        visit dashboard_form_contributors_path('work_version', work_version)
+
+        expect {
+          FeatureHelpers::DashboardForm.save_and_continue
+        }.not_to change(AuthorshipAffiliation, :count)
+
+        expect(creator.reload.research_organizations).to contain_exactly(ResearchOrganization.penn_state)
+        expect(page).to have_current_path(dashboard_form_files_path(work_version))
       end
     end
   end
