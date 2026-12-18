@@ -277,7 +277,7 @@ en:
         model: Include the model of the instrument.
         owner: Organization or individual that manages the instrument.
         manufacturer: Organization or individual that built the instrument.
-        rights: The license you select determines how your work can be used by others. [Read more about choosing a license](https://docs.scholarsphere.psu.edu/guides/licenses/)
+        rights: The license you select determines how your work can be used by others. [Read more about choosing a license](https://docs.scholarsphere.psu.edu/deposit-prepare-work/choosing-license/)
         contributor: If applicable, please include a brief acknowledgment of any funding sources that supported your research. This helps ensure proper attribution and increases the visibility of your funder’s contribution.
         open_access_version: >
           ScholarSphere attempts to identify which version of the article you have uploaded. If a version could not be detected, no option will be pre-selected and you will need to choose manually. If you believe the detected version is incorrect, you may override it by selecting the appropriate option below. More information about the version options can be found in the <a href="https://psu.libanswers.com/faq/279953">AC02 FAQ</a>.
