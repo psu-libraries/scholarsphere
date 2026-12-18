@@ -1617,12 +1617,24 @@ form.edit-work-visibility .label {
   display: none;
 }
 
-.alert-warning {
-  color: $alert-warning-text;
-}
+.alert {
+  @mixin alert-link-light() {
+    .alert-link {
+      color: $link-color !important;
+    }
+  }
 
-.alert-info {
-  color: $alert-info-text;
+  &.alert-warning {
+    color: $alert-warning-text;
+
+    @include alert-link-light();
+  }
+
+  &.alert-info {
+    color: $alert-info-text;
+
+    @include alert-link-light();
+  }
 }
 
 dialog {
