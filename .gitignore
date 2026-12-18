@@ -53,3 +53,6 @@ docker-compose.yml.local
 
 # Ignore agents md files for now
 AGENTS.md
+
+# Ignore local pry_history
+.local

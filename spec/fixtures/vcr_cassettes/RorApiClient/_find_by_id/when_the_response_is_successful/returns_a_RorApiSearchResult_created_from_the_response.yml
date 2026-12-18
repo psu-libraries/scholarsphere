@@ -1,0 +1,91 @@
+---
+http_interactions:
+- request:
+    method: get
+    uri: https://api.ror.org/v2/organizations/00tjv0s33
+    body:
+      encoding: US-ASCII
+      base64_string: ''
+    headers:
+      User-Agent:
+      - Faraday v2.14.3
+      Accept:
+      - application/json
+      Accept-Encoding:
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
+  response:
+    status:
+      code: 200
+      message: OK
+    headers:
+      Date:
+      - Fri, 18 Dec 2026 15:12:56 GMT
+      Content-Type:
+      - application/json
+      Content-Length:
+      - '1313'
+      Connection:
+      - keep-alive
+      X-Amzn-Requestid:
+      - '03799ad0-4249-4999-aa56-ff6cdeff6a31'
+      Referrer-Policy:
+      - same-origin
+      Access-Control-Allow-Origin:
+      - "*"
+      X-Amzn-Remapped-Content-Length:
+      - '1313'
+      Allow:
+      - GET, PUT, HEAD, OPTIONS
+      X-Amzn-Remapped-Connection:
+      - keep-alive
+      Cross-Origin-Opener-Policy:
+      - same-origin
+      X-Amz-Apigw-Id:
+      - IlkK1EiLDoEEY6w=
+      Vary:
+      - origin
+      X-Amzn-Remapped-Server:
+      - nginx/1.28.3 + Phusion Passenger(R) 6.2.0
+      Status:
+      - 200 OK
+      X-Content-Type-Options:
+      - nosniff
+      X-Powered-By:
+      - Phusion Passenger(R) 6.2.0
+      X-Amzn-Remapped-Date:
+      - Fri, 18 Dec 2026 15:12:56 GMT
+    body:
+      encoding: ASCII-8BIT
+      base64_string: |
+        eyJhZG1pbiI6eyJjcmVhdGVkIjp7ImRhdGUiOiIyMDE4LTExLTE0Iiwic2No
+        ZW1hX3ZlcnNpb24iOiIxLjAifSwibGFzdF9tb2RpZmllZCI6eyJkYXRlIjoi
+        MjAyNi0wOS0yMiIsInNjaGVtYV92ZXJzaW9uIjoiMi4xIn19LCJkb21haW5z
+        IjpbImttdS5hYy5rciJdLCJlc3RhYmxpc2hlZCI6MTg5OSwiZXh0ZXJuYWxf
+        aWRzIjpbeyJhbGwiOlsiNTAxMTAwMDAyNTA5IiwiNTAxMTAwMDA2MDE3Il0s
+        InByZWZlcnJlZCI6IjUwMTEwMDAwMjUwOSIsInR5cGUiOiJmdW5kcmVmIn0s
+        eyJhbGwiOlsiZ3JpZC40MTIwOTEuZiJdLCJwcmVmZXJyZWQiOiJncmlkLjQx
+        MjA5MS5mIiwidHlwZSI6ImdyaWQifSx7ImFsbCI6WyIwMDAwIDAwMDEgMDY2
+        OSAzMTA5Il0sInByZWZlcnJlZCI6bnVsbCwidHlwZSI6ImlzbmkifSx7ImFs
+        bCI6WyJRNDgzNDAyIl0sInByZWZlcnJlZCI6bnVsbCwidHlwZSI6Indpa2lk
+        YXRhIn1dLCJpZCI6Imh0dHBzOi8vcm9yLm9yZy8wMHRqdjBzMzMiLCJsaW5r
+        cyI6W3sidHlwZSI6IndlYnNpdGUiLCJ2YWx1ZSI6Imh0dHBzOi8vd3d3Lmtt
+        dS5hYy5rci8ifSx7InR5cGUiOiJ3aWtpcGVkaWEiLCJ2YWx1ZSI6Imh0dHA6
+        Ly9lbi53aWtpcGVkaWEub3JnL3dpa2kvS2VpbXl1bmdfVW5pdmVyc2l0eSJ9
+        XSwibG9jYXRpb25zIjpbeyJnZW9uYW1lc19kZXRhaWxzIjp7ImNvbnRpbmVu
+        dF9jb2RlIjoiQVMiLCJjb250aW5lbnRfbmFtZSI6IkFzaWEiLCJjb3VudHJ5
+        X2NvZGUiOiJLUiIsImNvdW50cnlfbmFtZSI6IlNvdXRoIEtvcmVhIiwiY291
+        bnRyeV9zdWJkaXZpc2lvbl9jb2RlIjoiMjciLCJjb3VudHJ5X3N1YmRpdmlz
+        aW9uX25hbWUiOiJEYWVndSIsImxhdCI6MzUuODcwMjgsImxuZyI6MTI4LjU5
+        MTExLCJuYW1lIjoiRGFlZ3UifSwiZ2VvbmFtZXNfaWQiOjE4MzUzMjl9XSwi
+        bmFtZXMiOlt7ImxhbmciOm51bGwsInR5cGVzIjpbImFjcm9ueW0iXSwidmFs
+        dWUiOiJLTVUifSx7ImxhbmciOm51bGwsInR5cGVzIjpbImFsaWFzIl0sInZh
+        bHVlIjoiS2VpLWRhZSJ9LHsibGFuZyI6ImVuIiwidHlwZXMiOlsicm9yX2Rp
+        c3BsYXkiLCJsYWJlbCJdLCJ2YWx1ZSI6IktlaW15dW5nIFVuaXZlcnNpdHki
+        fSx7ImxhbmciOiJrbyIsInR5cGVzIjpbImxhYmVsIl0sInZhbHVlIjoi6rOE
+        66qF64yA7ZWZ6rWQIn1dLCJyZWxhdGlvbnNoaXBzIjpbeyJsYWJlbCI6Iktl
+        aW15dW5nIFVuaXZlcnNpdHkgRG9uZ3NhbiBNZWRpY2FsIENlbnRlciIsInR5
+        cGUiOiJyZWxhdGVkIiwiaWQiOiJodHRwczovL3Jvci5vcmcvMDM1cjdoYjc1
+        In1dLCJzdGF0dXMiOiJhY3RpdmUiLCJ0eXBlcyI6WyJlZHVjYXRpb24iLCJm
+        dW5kZXIiXX0=
+  recorded_at: Fri, 18 Dec 2026 15:12:56 GMT
+recorded_with: VCR 6.4.0

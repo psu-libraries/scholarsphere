@@ -1,0 +1,61 @@
+---
+http_interactions:
+- request:
+    method: get
+    uri: https://api.ror.org/v2/organizations?query=Giasfelfebrehbergiasfelfebrehber
+    body:
+      encoding: US-ASCII
+      base64_string: ''
+    headers:
+      User-Agent:
+      - Faraday v2.14.3
+      Accept:
+      - application/json
+      Accept-Encoding:
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
+  response:
+    status:
+      code: 200
+      message: OK
+    headers:
+      Date:
+      - Thu, 17 Dec 2026 18:22:41 GMT
+      Content-Type:
+      - application/json
+      Content-Length:
+      - '114'
+      Connection:
+      - keep-alive
+      X-Amzn-Requestid:
+      - f207709d-ed94-475f-8e88-f39860cd2f09
+      Referrer-Policy:
+      - same-origin
+      Access-Control-Allow-Origin:
+      - "*"
+      X-Amzn-Remapped-Content-Length:
+      - '114'
+      Allow:
+      - GET, POST, HEAD, OPTIONS
+      X-Amzn-Remapped-Connection:
+      - keep-alive
+      Cross-Origin-Opener-Policy:
+      - same-origin
+      X-Amz-Apigw-Id:
+      - IitB1FySjoEEMBg=
+      Vary:
+      - origin
+      X-Amzn-Remapped-Server:
+      - nginx/1.28.3 + Phusion Passenger(R) 6.2.0
+      Status:
+      - 200 OK
+      X-Content-Type-Options:
+      - nosniff
+      X-Powered-By:
+      - Phusion Passenger(R) 6.2.0
+      X-Amzn-Remapped-Date:
+      - Thu, 17 Dec 2026 18:22:41 GMT
+    body:
+      encoding: UTF-8
+      string: '{"number_of_results":0,"time_taken":3,"items":[],"meta":{"types":[],"countries":[],"continents":[],"statuses":[]}}'
+  recorded_at: Thu, 17 Dec 2026 18:22:41 GMT
+recorded_with: VCR 6.4.0

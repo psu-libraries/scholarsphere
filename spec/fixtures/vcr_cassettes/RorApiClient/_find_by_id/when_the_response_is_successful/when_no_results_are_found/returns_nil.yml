@@ -1,0 +1,62 @@
+---
+http_interactions:
+- request:
+    method: get
+    uri: https://api.ror.org/v2/organizations/9jg2j932g98jga9ij19jg39j3dsakjgj92g
+    body:
+      encoding: US-ASCII
+      base64_string: ''
+    headers:
+      User-Agent:
+      - Faraday v2.14.3
+      Accept:
+      - application/json
+      Accept-Encoding:
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
+  response:
+    status:
+      code: 404
+      message: Not Found
+    headers:
+      Date:
+      - Fri, 18 Dec 2026 15:12:56 GMT
+      Content-Type:
+      - application/json
+      Content-Length:
+      - '74'
+      Connection:
+      - keep-alive
+      X-Amzn-Requestid:
+      - ffd76d70-3dbc-403e-983b-90e9c4db1e64
+      Referrer-Policy:
+      - same-origin
+      Access-Control-Allow-Origin:
+      - "*"
+      X-Amzn-Remapped-Content-Length:
+      - '74'
+      Allow:
+      - GET, PUT, HEAD, OPTIONS
+      X-Amzn-Remapped-Connection:
+      - keep-alive
+      Cross-Origin-Opener-Policy:
+      - same-origin
+      X-Amz-Apigw-Id:
+      - IlkK8HdADoEEP1g=
+      Vary:
+      - origin
+      X-Amzn-Remapped-Server:
+      - nginx/1.28.3 + Phusion Passenger(R) 6.2.0
+      Status:
+      - 404 Not Found
+      X-Content-Type-Options:
+      - nosniff
+      X-Powered-By:
+      - Phusion Passenger(R) 6.2.0
+      X-Amzn-Remapped-Date:
+      - Fri, 18 Dec 2026 15:12:56 GMT
+    body:
+      encoding: UTF-8
+      string: '{"errors":["''9jg2j932g98jga9ij19jg39j3dsakjgj92g'' is not a valid
+        ROR ID"]}'
+  recorded_at: Fri, 18 Dec 2026 15:12:56 GMT
+recorded_with: VCR 6.4.0
