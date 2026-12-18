@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_15_175930) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_18_161000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_stat_statements"
@@ -180,6 +180,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_175930) do
     t.index ["work_version_id"], name: "index_file_version_memberships_on_work_version_id"
   end
 
+  create_table "funding_references", force: :cascade do |t|
+    t.bigint "work_version_id", null: false
+    t.bigint "research_organization_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["research_organization_id"], name: "index_funding_references_on_research_organization_id"
+    t.index ["work_version_id", "research_organization_id"], name: "index_funding_references_on_work_version_and_organization", unique: true
+    t.index ["work_version_id"], name: "index_funding_references_on_work_version_id"
+  end
+
   create_table "groups", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.string "name"
@@ -336,6 +346,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_175930) do
   add_foreign_key "curatorships", "works"
   add_foreign_key "file_version_memberships", "file_resources"
   add_foreign_key "file_version_memberships", "work_versions"
+  add_foreign_key "funding_references", "research_organizations"
+  add_foreign_key "funding_references", "work_versions"
   add_foreign_key "thumbnail_uploads", "file_resources"
   add_foreign_key "user_group_memberships", "groups"
   add_foreign_key "user_group_memberships", "users"

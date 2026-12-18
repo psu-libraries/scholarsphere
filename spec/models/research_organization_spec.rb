@@ -19,6 +19,8 @@ RSpec.describe ResearchOrganization do
   describe 'associations' do
     it { is_expected.to have_many(:authorship_affiliations).dependent(:destroy) }
     it { is_expected.to have_many(:authorships).through(:authorship_affiliations) }
+    it { is_expected.to have_many(:funding_references).dependent(:destroy) }
+    it { is_expected.to have_many(:work_versions).through(:funding_references) }
   end
 
   describe 'validations' do
