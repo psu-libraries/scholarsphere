@@ -1620,7 +1620,7 @@ form.edit-work-visibility .label {
 .alert {
   @mixin alert-link-light() {
     .alert-link {
-      color: $pa-link !important;
+      color: $link-color !important;
     }
   }
 
