@@ -1618,21 +1618,21 @@ form.edit-work-visibility .label {
 }
 
 .alert {
-  @mixin alert-link-light($alert-link-color: #005fa9) {
+  @mixin alert-link-light() {
     .alert-link {
-      color: $alert-link-color !important;
+      color: $pa-link !important;
     }
   }
-  
+
   &.alert-warning {
     color: $alert-warning-text;
-  
+
     @include alert-link-light();
   }
-  
+
   &.alert-info {
     color: $alert-info-text;
-  
+
     @include alert-link-light();
   }
 }
