@@ -22,7 +22,8 @@ class ChangedWorkVersionValidator < ActiveModel::Validator
 
       (work_version.file_resources == previous_version.file_resources) &&
         (metadata_token == metadata_token(previous_version)) &&
-        (creators_token == creators_token(previous_version))
+        (creators_token == creators_token(previous_version)) &&
+        (funding_references_token == funding_references_token(previous_version))
     end
 
     def find_previous_version
@@ -62,5 +63,18 @@ class ChangedWorkVersionValidator < ActiveModel::Validator
         .attributes
         .fetch_values('display_name', 'surname', 'given_name', 'email', 'position')
         .join
+    end
+
+    def funding_references_token(version = nil)
+      version ||= work_version
+
+      Digest::MD5.hexdigest(
+        version
+          .funding_references
+          .reject(&:marked_for_destruction?)
+          .map(&:research_organization_id)
+          .sort
+          .join(',')
+      )
     end
 end

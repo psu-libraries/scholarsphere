@@ -41,6 +41,13 @@ class BuildNewWorkVersion
       end
     end
 
+    # Copy over funding references
+    previous_version.funding_references.each do |previous_funding_reference|
+      new_version.funding_references.build(
+        research_organization_id: previous_funding_reference.research_organization_id
+      )
+    end
+
     new_version
   end
 end

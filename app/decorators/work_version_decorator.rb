@@ -17,6 +17,10 @@ class WorkVersionDecorator < ResourceDecorator
     DisplayRightsComponent.new(id: rights)
   end
 
+  def funder
+    research_organizations.map(&:name)
+  end
+
   private
 
     def version_name_or_number

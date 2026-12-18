@@ -69,6 +69,8 @@ module Dashboard
                     :related_identifier,
                     :instrument_resource_type,
                     :funding_reference,
+                    :funder_ror_id,
+                    :funder_name,
                     :sub_work_type,
                     :program,
                     :degree,

@@ -172,6 +172,8 @@ module Dashboard
                     :related_identifier,
                     :instrument_resource_type,
                     :funding_reference,
+                    :funder_ror_id,
+                    :funder_name,
                     :sensitive_info_agreement,
                     :accessibility_remediation_requested,
                     :mint_doi_requested,

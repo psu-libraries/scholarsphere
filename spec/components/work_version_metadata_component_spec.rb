@@ -64,6 +64,22 @@ RSpec.describe WorkVersionMetadataComponent, type: :component do
 
     it 'does not render any fields that are empty' do
       expect(result.css('td.work-version-published-date')).to be_empty
+      expect(result.css('td.work-version-funder')).to be_empty
+    end
+
+    context 'when the work version has funding references' do
+      let(:work_version) { create(:work_version) }
+      let(:funder) { create(:research_organization, name: 'National Science Foundation') }
+
+      before do
+        create(:funding_reference, work_version: work_version, research_organization: funder)
+      end
+
+      it 'renders the funder name under Funder' do
+        expect(result.css('th.work-version-funder').text).to eq 'Funder'
+        expect(result.css('td.work-version-funder li.multiple-member').map(&:text))
+          .to contain_exactly('National Science Foundation')
+      end
     end
 
     it 'accepts a decorated and non-decorated Work Version' do

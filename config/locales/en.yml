@@ -108,6 +108,7 @@ en:
         related_identifier: Related Identifier
         instrument_resource_type: Instrument Resource Type
         funding_reference: Funding Reference
+        funder: Funder
         sub_work_type: Sub Work Type
         program: Program
         degree: Degree
@@ -272,6 +273,7 @@ en:
         publisher_statement: If the original publisher requires a set statement to upload this work to ScholarSphere, include it here
         published_date: The publication date can be specific to the year (2020), month (2020-11), or day (2020-11-22).
         version_name: For datasets or software using semantic versioning (e.g., x.y.z)
+        funder: Start typing at least 3 characters to search for a funding organization in ROR.
         available_date: Date that the instrument became available for use.
         decommission_date: Date that the instrument was decommissioned.
         instrument_type: Include the general classification of the type of instrument.
@@ -526,6 +528,10 @@ en:
         autocomplete_successful: 'We were able to find your work and autocomplete some metadata for you.  Please double-check the imported data and complete or add anything that was missed.'
         autocomplete_unsuccessful: 'We were not able to find and autocomplete the metadata for your work.  Please manually enter your metadata in the following forms to complete your submission.'
       details:
+        funder_search:
+          placeholder: Type at least 3 characters to search funders...
+          empty: No matching funders found
+          error: Unable to search funders at this time. Please try again later.
         autocomplete_form:
           autocomplete_help_text_html: You've indicated this is an open access submission with a publisher-provided DOI. Please submit that DOI here.                        
         autocomplete_required: You must complete the DOI autocomplete form before continuing.

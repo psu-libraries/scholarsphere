@@ -1,0 +1,44 @@
+<%- hint = FieldHintComponent.new(form: form, attribute: :funder) %>
+
+<%= render hint %>
+
+<div class="mt-1 mb-3 funder-autocomplete position-relative"
+     data-controller="funder-autocomplete"
+     data-funder-autocomplete-url="<%= dashboard_funder_search_path %>"
+     data-funder-autocomplete-min-length="3"
+     data-funder-autocomplete-empty-message="<%= t('dashboard.form.details.funder_search.empty') %>"
+     data-funder-autocomplete-error-message="<%= t('dashboard.form.details.funder_search.error') %>">
+  <div class="has-float-label">
+    <%= text_field_tag :funder_search,
+                       form.object.funder_name,
+                       id: 'work_version_funder',
+                       class: 'form-control',
+                       placeholder: t('dashboard.form.details.funder_search.placeholder'),
+                       autocomplete: 'off',
+                       role: 'combobox',
+                       aria: {
+                         autocomplete: 'list',
+                         expanded: 'false',
+                         controls: 'work_version_funder_results',
+                         describedby: hint.dom_id
+                       },
+                       data: {
+                         target: 'funder-autocomplete.input',
+                         action: 'input->funder-autocomplete#search keydown->funder-autocomplete#handleKeydown blur->funder-autocomplete#hideResults'
+                       } %>
+    <label for="work_version_funder"><%= WorkVersion.human_attribute_name(:funder) %></label>
+  </div>
+
+  <%= form.hidden_field :funder_ror_id,
+                        value: form.object.funder_ror_id,
+                        data: { target: 'funder-autocomplete.rorId' } %>
+  <%= form.hidden_field :funder_name,
+                        value: form.object.funder_name,
+                        data: { target: 'funder-autocomplete.funderName' } %>
+
+  <ul id="work_version_funder_results"
+      class="funder-autocomplete__results list-unstyled d-none"
+      role="listbox"
+      data-target="funder-autocomplete.results"
+      data-action="mousedown->funder-autocomplete#select"></ul>
+</div>
