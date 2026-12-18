@@ -1380,7 +1380,7 @@ RSpec.describe 'Publishing a work', with_user: :user do
         expect(page).to have_content(I18n.t!('dashboard.form.details.readme.header'))
         expect(page).to have_content(I18n.t!('dashboard.form.details.readme.format'))
         expect(page).to have_content(I18n.t!('dashboard.form.details.readme.zip'))
-        expect(page).to have_link('ScholarSphere README template', href: 'https://docs.scholarsphere.psu.edu/guides/writing-readme/')
+        expect(page).to have_link('ScholarSphere README template', href: 'https://docs.scholarsphere.psu.edu/deposit-prepare-work/writing-readme/')
       end
     end
 
@@ -1395,7 +1395,7 @@ RSpec.describe 'Publishing a work', with_user: :user do
         expect(page).to have_no_content(I18n.t!('dashboard.form.details.readme.header'))
         expect(page).to have_no_content(I18n.t!('dashboard.form.details.readme.format'))
         expect(page).to have_no_content(I18n.t!('dashboard.form.details.readme.zip'))
-        expect(page).to have_no_link(I18n.t!('dashboard.form.details.readme.documentation'), href: 'https://docs.scholarsphere.psu.edu/guides/writing-readme/')
+        expect(page).to have_no_link(I18n.t!('dashboard.form.details.readme.documentation'), href: 'https://docs.scholarsphere.psu.edu/deposit-prepare-work/writing-readme/')
       end
     end
   end
