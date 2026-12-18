@@ -8,14 +8,13 @@ class RorApiClient
 
   # @note ror_id here should be the shortened version that does not include the url
   # eg '015w2mp89' not 'https://ror.org/015w2mp89'
-  def search_by_id(ror_id)
+  def find_by_id(ror_id)
     url = "#{base_url}/#{ror_id}"
 
     response = get(url)
     if response.success?
-      json_response = JSON.parse(response.body)
-      name = get_display_name(json_response)
-      RorApiSearchResult.new(name:, ror_id:)
+      raw_record = JSON.parse(response.body)
+      RorApiSearchResult.new(raw_record)
     elsif response.status == 404
       nil
     else
@@ -33,10 +32,8 @@ class RorApiClient
       results = []
       json_response = JSON.parse(response.body)
       json_orgs = json_response['items']
-      json_orgs.each do |o|
-        name = get_display_name(o)
-        ror_id = get_ror_id(o)
-        results << RorApiSearchResult.new(name:, ror_id:)
+      json_orgs.map do |o|
+        results << RorApiSearchResult.new(o)
       end
       results
     else

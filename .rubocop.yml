@@ -51,6 +51,7 @@ Metrics/ClassLength:
 Rails/DynamicFindBy:
   Exclude:
     - 'spec/models/file_resource_spec.rb'
+    - 'spec/services/ror_api_client_spec.rb'
 
 Rails/FilePath:
   EnforcedStyle: arguments

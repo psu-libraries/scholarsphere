@@ -17,10 +17,10 @@ RSpec.describe RorApiClient do
     )
   end
 
-  describe '#search_by_id' do
+  describe '#find_by_id' do
     context 'when the response is successful', :vcr do
       it 'returns a RorApiSearchResult created from the response' do
-        result = client.search_by_id(valid_id)
+        result = client.find_by_id(valid_id)
         expect(result.is_a?(RorApiSearchResult)).to be(true)
         expect(result.ror_id).to eq(valid_id)
         expect(result.name).to eq('Keimyung University')
@@ -28,7 +28,7 @@ RSpec.describe RorApiClient do
 
       context 'when no results are found' do
         it 'returns nil' do
-          result = client.search_by_id(invalid_id)
+          result = client.find_by_id(invalid_id)
           expect(result).to be_nil
         end
       end
@@ -40,7 +40,7 @@ RSpec.describe RorApiClient do
       end
 
       it 'throws an error' do
-        expect { client.search_by_id(valid_id) }
+        expect { client.find_by_id(valid_id) }
           .to raise_error RorApiClient::RorApiError, 'Whoa nelly'
       end
     end
@@ -51,7 +51,7 @@ RSpec.describe RorApiClient do
       end
 
       it 'throws an error' do
-        expect { client.search_by_id(valid_id) }
+        expect { client.find_by_id(valid_id) }
           .to raise_error RorApiClient::RorApiError, 'Error Message'
       end
     end
