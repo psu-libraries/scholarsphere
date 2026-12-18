@@ -54,14 +54,4 @@ class RorApiClient
         req.headers['Accept'] = 'application/json'
       end
     end
-
-    def get_display_name(json_org)
-      # We will determine which name to use by looking for the name marked as 'ror_display'
-      json_org['names'].find { |n| n['types'].include?('ror_display') }['value']
-    end
-
-    def get_ror_id(json_org)
-      full_id = json_org['id']
-      URI.parse(full_id).path.split('/').reject(&:empty?).last
-    end
 end
