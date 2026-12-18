@@ -61,6 +61,8 @@ RSpec.describe WorkVersion do
     it { is_expected.to belong_to(:external_app).optional(true) }
     it { is_expected.to have_many(:file_version_memberships) }
     it { is_expected.to have_many(:file_resources).through(:file_version_memberships) }
+    it { is_expected.to have_many(:funding_references).dependent(:destroy) }
+    it { is_expected.to have_many(:research_organizations).through(:funding_references) }
     it { is_expected.to have_many(:creators) }
     it { is_expected.to have_many(:view_statistics) }
     it { is_expected.to be_versioned }

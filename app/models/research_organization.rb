@@ -18,6 +18,12 @@ class ResearchOrganization < ApplicationRecord
   has_many :authorships,
            through: :authorship_affiliations
 
+  has_many :funding_references,
+           dependent: :destroy
+
+  has_many :work_versions,
+           through: :funding_references
+
   validates :ror_id,
             presence: true,
             uniqueness: { case_sensitive: false }

@@ -66,6 +66,12 @@ class WorkVersion < ApplicationRecord
   has_many :file_resources,
            through: :file_version_memberships
 
+  has_many :funding_references,
+           dependent: :destroy
+
+  has_many :research_organizations,
+           through: :funding_references
+
   has_many :creators,
            -> { order(position: :asc) },
            as: :resource,
