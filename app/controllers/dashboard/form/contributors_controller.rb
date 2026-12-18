@@ -15,10 +15,22 @@ module Dashboard
         authorize(@resource)
         @resource = deposit_pathway.contributors_form
         @resource.attributes = resource_params
+        assign_penn_state_affiliations
         process_response(on_error: :edit)
       end
 
       private
+
+        def assign_penn_state_affiliations
+          penn_state = ResearchOrganization.penn_state
+
+          @resource.creators.each do |creator|
+            next if creator.marked_for_destruction? || creator.psu_id.blank?
+            next if creator.authorship_affiliations.any? { |a| a.research_organization_id == penn_state.id }
+
+            creator.authorship_affiliations.build(research_organization: penn_state)
+          end
+        end
 
         def resource_params
           params

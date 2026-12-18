@@ -69,6 +69,7 @@ en:
         email: Email
         psu_id: Access Account
         orcid: ORCiD
+        affiliation: Affiliation
       work_version: &work_version_attributes
         title: Work Title
         version_name: Semantic Version

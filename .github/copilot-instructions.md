@@ -19,6 +19,7 @@ This repository is a Ruby on Rails application.
 - The application runs in Docker.
 - Use docker-compose when suggesting commands for running the app or tests.
 - Prepend "RAILS_ENV=test" to rspec commands when running tests in the development environment.
+- Use `bundle exec niftany` for linting rather than running `rubocop` directly.
 
 ## Design Principles
 
@@ -27,4 +28,4 @@ This repository is a Ruby on Rails application.
 
 ## Security
 
-- Never read .envrc, .env, or secrets files.
+- Never read .envrc, .env, or other secrets files.

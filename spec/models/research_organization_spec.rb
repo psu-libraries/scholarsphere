@@ -42,4 +42,38 @@ RSpec.describe ResearchOrganization do
 
     it { is_expected.to eq('Pennsylvania State University') }
   end
+
+  describe '.penn_state' do
+    context 'when the Penn State record does not exist yet' do
+      before { described_class.where(ror_id: described_class::PENN_STATE_ROR_ID).delete_all }
+
+      it 'creates and returns the Penn State research organization' do
+        expect { described_class.penn_state }.to change(described_class, :count).by(1)
+
+        org = described_class.penn_state
+        expect(org.ror_id).to eq(described_class::PENN_STATE_ROR_ID)
+        expect(org.name).to eq(described_class::PENN_STATE_NAME)
+      end
+    end
+
+    context 'when the Penn State record already exists' do
+      let!(:existing) do
+        described_class.find_by(ror_id: described_class::PENN_STATE_ROR_ID) ||
+          create(:research_organization,
+                 ror_id: described_class::PENN_STATE_ROR_ID,
+                 name: described_class::PENN_STATE_NAME)
+      end
+
+      it 'returns the existing record without creating a duplicate' do
+        expect { described_class.penn_state }.not_to change(described_class, :count)
+        expect(described_class.penn_state).to eq(existing)
+      end
+    end
+  end
+
+  describe '#ror_url' do
+    subject { build(:research_organization, ror_id: described_class::PENN_STATE_ROR_ID).ror_url }
+
+    it { is_expected.to eq('https://ror.org/04p491231') }
+  end
 end

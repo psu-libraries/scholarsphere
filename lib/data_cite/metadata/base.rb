@@ -69,6 +69,17 @@ module DataCite
             ]
           end
 
+          if creator.research_organizations.any?
+            attrs[:affiliation] = creator.research_organizations.map do |org|
+              {
+                name: org.name,
+                affiliationIdentifier: org.ror_url,
+                affiliationIdentifierScheme: 'ROR',
+                schemeUri: 'https://ror.org/'
+              }
+            end
+          end
+
           attrs
         end
 

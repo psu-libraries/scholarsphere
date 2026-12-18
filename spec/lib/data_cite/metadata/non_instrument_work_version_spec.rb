@@ -129,6 +129,45 @@ RSpec.describe DataCite::Metadata::NonInstrumentWorkVersion do
         end
       end
     end
+
+    context 'when the creators may or may not have research organization affiliations' do
+      subject(:first_creator) { attributes[:creators].first }
+
+      context 'when the creator has no affiliations' do
+        before { creator.actor = nil }
+
+        it 'does not include affiliation in the creator attributes' do
+          expect(first_creator).not_to have_key(:affiliation)
+        end
+      end
+
+      context 'when the creator has a research organization affiliation' do
+        let(:research_org) do
+          build_stubbed(:research_organization,
+                        ror_id: ResearchOrganization::PENN_STATE_ROR_ID,
+                        name: ResearchOrganization::PENN_STATE_NAME)
+        end
+
+        before do
+          creator.actor = nil
+          allow(creator).to receive(:research_organizations).and_return([research_org])
+        end
+
+        it 'includes the ROR affiliation metadata' do
+          expect(first_creator).to eq(
+            name: work_version.creators.first.display_name,
+            affiliation: [
+              {
+                name: 'Pennsylvania State University',
+                affiliationIdentifier: 'https://ror.org/04p491231',
+                affiliationIdentifierScheme: 'ROR',
+                schemeUri: 'https://ror.org/'
+              }
+            ]
+          )
+        end
+      end
+    end
   end
 
   describe '#validate!' do

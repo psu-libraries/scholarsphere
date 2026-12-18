@@ -42,6 +42,28 @@ RSpec.describe Dashboard::Form::AuthorshipsController do
         end
 
         its(:response) { is_expected.to be_successful }
+
+        it 'renders the readonly Penn State affiliation field' do
+          expect(response.body).to include(ResearchOrganization::PENN_STATE_NAME)
+          expect(response.body).to include('readonly="readonly"')
+        end
+      end
+
+      context 'when the creator does not have a psu_id' do
+        let(:params) do
+          {
+            display_name: 'External Creator',
+            resource_klass: 'work_version',
+            id: '1'
+          }
+        end
+
+        its(:response) { is_expected.to be_successful }
+
+        it 'does not render the affiliation field' do
+          expect(response.body).not_to include(ResearchOrganization::PENN_STATE_NAME)
+          expect(response.body).not_to include('Affiliation')
+        end
       end
     end
   end

@@ -30,4 +30,14 @@ class ResearchOrganization < ApplicationRecord
 
   validates :name,
             presence: true
+
+  def self.penn_state
+    find_or_create_by!(ror_id: PENN_STATE_ROR_ID) do |org|
+      org.name = PENN_STATE_NAME
+    end
+  end
+
+  def ror_url
+    "https://ror.org/#{ror_id}"
+  end
 end
