@@ -40,3 +40,39 @@
   width: 100%;
 }
 
+.funder-autocomplete {
+  &__results {
+    background-color: $white;
+    border: $input-border-width solid $input-border-color;
+    border-top: 0;
+    left: 0;
+    margin-bottom: 0;
+    max-height: 250px;
+    overflow-y: auto;
+    position: absolute;
+    right: 0;
+    z-index: 1050;
+  }
+
+  &__option {
+    border-top: 1px solid $gray-200;
+    cursor: pointer;
+    padding: $input-padding-y $input-padding-x;
+
+    &:hover,
+    &--active {
+      background-color: $gray-300;
+    }
+  }
+
+  &__message {
+    border-top: 1px solid $gray-200;
+    color: $text-muted;
+    padding: $input-padding-y $input-padding-x;
+
+    &--error {
+      color: $danger;
+    }
+  }
+}
+

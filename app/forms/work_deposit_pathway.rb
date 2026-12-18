@@ -385,7 +385,46 @@ class WorkDepositPathway
     end
 
     module DataAndCode
+      module FunderFields
+        def funder_ror_id
+          return @funder_ror_id if defined?(@funder_ror_id)
+
+          @funder_ror_id = work_version.research_organizations.first&.ror_id
+        end
+
+        def funder_ror_id=(value)
+          @funder_ror_id_assigned = true
+          @funder_ror_id = value
+        end
+
+        def funder_name
+          return @funder_name if defined?(@funder_name)
+
+          @funder_name = work_version.research_organizations.first&.name
+        end
+
+        def funder_name=(value)
+          @funder_name = value
+        end
+
+        def save(context: nil)
+          return false unless super
+
+          if @funder_ror_id_assigned
+            UpdateFundingReference.call(
+              work_version: work_version,
+              ror_id: funder_ror_id,
+              fallback_name: funder_name
+            )
+          end
+
+          true
+        end
+      end
+
       class DetailsForm < DetailsFormBase
+        include FunderFields
+
         def self.form_fields
           WorkVersionDetails::COMMON_FIELDS.union(
             %w{
@@ -410,6 +449,8 @@ class WorkDepositPathway
       end
 
       class PublishForm < PublishFormBase
+        include FunderFields
+
         def initialize(work_version, current_user:)
           super(work_version)
           @current_user = current_user

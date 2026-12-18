@@ -76,4 +76,37 @@ RSpec.describe WorkDepositPathway::DataAndCode::DetailsForm, type: :model do
       )
     end
   end
+
+  describe '#save' do
+    let(:work) { create(:work, work_type: Work::Types.data_and_code.first) }
+    let(:wv) { create(:work_version, :able_to_be_published, work: work) }
+
+    context 'when funder_ror_id is assigned' do
+      before do
+        allow(UpdateFundingReference).to receive(:call)
+        form.funder_ror_id = '04p491231'
+        form.funder_name = 'Pennsylvania State University'
+      end
+
+      it 'updates the funding reference after saving' do
+        expect(form.save).to be true
+        expect(UpdateFundingReference).to have_received(:call).with(
+          work_version: wv,
+          ror_id: '04p491231',
+          fallback_name: 'Pennsylvania State University'
+        )
+      end
+    end
+
+    context 'when funder_ror_id is not assigned' do
+      before do
+        allow(UpdateFundingReference).to receive(:call)
+      end
+
+      it 'does not modify funding references' do
+        expect(form.save).to be true
+        expect(UpdateFundingReference).not_to have_received(:call)
+      end
+    end
+  end
 end

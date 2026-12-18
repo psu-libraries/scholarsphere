@@ -94,6 +94,7 @@ Rails.application.routes.draw do
     resource :profile, only: %i[edit update]
 
     get 'work_search', to: 'work_search#index'
+    get 'funder_search', to: 'funder_search#index'
 
     get 'reports', to: 'reports#index'
     get 'reports/all_files', to: 'reports#all_files'
