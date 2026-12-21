@@ -176,6 +176,7 @@ export default class extends Controller {
 
     if (options[index]) {
       this.inputTarget.setAttribute('aria-activedescendant', options[index].id)
+      options[index].scrollIntoView?.({ block: 'nearest' })
     } else {
       this.inputTarget.removeAttribute('aria-activedescendant')
     }
