@@ -1,22 +1,22 @@
 # frozen_string_literal: true
 
-# @abstract Syncs FundingReferences on a WorkVersion for a list of funders.
+# @abstract Syncs FundingReferences on a WorkVersion for a list of ROR IDs.
 # Finds existing ResearchOrganizations locally or creates them by verifying
 # each ROR ID against the ROR API.
 class UpdateFundingReference
-  def self.call(work_version:, funders:, ror_client: RorApiClient.new)
-    new(work_version:, funders:, ror_client:).call
+  def self.call(work_version:, ror_ids:, ror_client: RorApiClient.new)
+    new(work_version:, ror_ids:, ror_client:).call
   end
 
-  def initialize(work_version:, funders:, ror_client: RorApiClient.new)
+  def initialize(work_version:, ror_ids:, ror_client: RorApiClient.new)
     @work_version = work_version
-    @funders = normalize_funders(funders)
+    @ror_ids = Array(ror_ids).map { |id| id.to_s.strip }.compact_blank.uniq(&:downcase)
     @ror_client = ror_client
   end
 
   def call
-    organizations = funders.filter_map do |funder|
-      find_or_create_organization(funder[:ror_id])
+    organizations = ror_ids.filter_map do |ror_id|
+      find_or_create_organization(ror_id)
     end
 
     work_version.research_organizations = organizations
@@ -25,19 +25,7 @@ class UpdateFundingReference
 
   private
 
-    attr_reader :work_version, :funders, :ror_client
-
-    def normalize_funders(raw_funders)
-      seen_ror_ids = Set.new
-
-      Array(raw_funders).each_with_object([]) do |entry, result|
-        hash = entry.respond_to?(:to_h) ? entry.to_h : {}
-        ror_id = (hash[:ror_id] || hash['ror_id']).to_s.strip
-        next if ror_id.blank? || !seen_ror_ids.add?(ror_id.downcase)
-
-        result << { ror_id: ror_id }
-      end
-    end
+    attr_reader :work_version, :ror_ids, :ror_client
 
     def find_or_create_organization(ror_id)
       existing = ResearchOrganization.where('LOWER(ror_id) = ?', ror_id.downcase).first

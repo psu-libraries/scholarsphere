@@ -95,10 +95,7 @@ RSpec.describe WorkDepositPathway::DataAndCode::DetailsForm, type: :model do
         expect(form.save).to be true
         expect(UpdateFundingReference).to have_received(:call).with(
           work_version: wv,
-          funders: [
-            { ror_id: '04p491231', name: 'Pennsylvania State University' },
-            { ror_id: '021nxhr62', name: 'National Science Foundation' }
-          ]
+          ror_ids: %w[04p491231 021nxhr62]
         )
       end
     end

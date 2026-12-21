@@ -23,10 +23,7 @@ RSpec.describe UpdateFundingReference do
         expect {
           described_class.call(
             work_version:,
-            funders: [
-              { ror_id: '015w2mp89', name: 'Existing Funder Organization' },
-              { ror_id: '021nxhr62', name: 'National Science Foundation' }
-            ],
+            ror_ids: %w[015w2mp89 021nxhr62],
             ror_client:
           )
         }.to change(FundingReference, :count).by(2)
@@ -40,10 +37,7 @@ RSpec.describe UpdateFundingReference do
         expect {
           described_class.call(
             work_version:,
-            funders: [
-              { ror_id: '015w2mp89', name: 'Existing Funder Organization' },
-              { ror_id: '015W2MP89', name: 'Existing Funder Organization' }
-            ],
+            ror_ids: %w[015w2mp89 015W2MP89],
             ror_client:
           )
         }.to change(FundingReference, :count).by(1)
@@ -61,7 +55,7 @@ RSpec.describe UpdateFundingReference do
         it 'removes funders no longer in the list and adds new ones' do
           described_class.call(
             work_version:,
-            funders: [{ ror_id: '015w2mp89', name: 'Existing Funder Organization' }],
+            ror_ids: ['015w2mp89'],
             ror_client:
           )
 
@@ -83,7 +77,7 @@ RSpec.describe UpdateFundingReference do
         expect {
           described_class.call(
             work_version:,
-            funders: [{ ror_id: '021nxhr62', name: 'NSF' }],
+            ror_ids: ['021nxhr62'],
             ror_client:
           )
         }.to change(ResearchOrganization, :count).by(1)
@@ -105,7 +99,7 @@ RSpec.describe UpdateFundingReference do
         expect {
           described_class.call(
             work_version:,
-            funders: [{ ror_id: 'invalid12', name: 'Unknown' }],
+            ror_ids: ['invalid12'],
             ror_client:
           )
         }.not_to change(FundingReference, :count)
@@ -125,7 +119,7 @@ RSpec.describe UpdateFundingReference do
         expect {
           described_class.call(
             work_version:,
-            funders: [{ ror_id: '021nxhr62', name: 'National Science Foundation' }],
+            ror_ids: ['021nxhr62'],
             ror_client:
           )
         }.not_to change(FundingReference, :count)
@@ -135,7 +129,7 @@ RSpec.describe UpdateFundingReference do
       end
     end
 
-    context 'when funders is empty' do
+    context 'when ror_ids is empty' do
       let!(:organization) { create(:research_organization) }
 
       before do
@@ -144,7 +138,7 @@ RSpec.describe UpdateFundingReference do
 
       it 'removes existing funding references' do
         expect {
-          described_class.call(work_version:, funders: [], ror_client:)
+          described_class.call(work_version:, ror_ids: [], ror_client:)
         }.to change(FundingReference, :count).by(-1)
 
         expect(work_version.reload.funding_references).to be_empty

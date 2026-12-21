@@ -412,7 +412,7 @@ class WorkDepositPathway
           if @funders_assigned
             UpdateFundingReference.call(
               work_version: work_version,
-              funders: funders
+              ror_ids: funders.pluck(:ror_id)
             )
           end
 
