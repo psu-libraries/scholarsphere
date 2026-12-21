@@ -9,7 +9,7 @@ class RorApiClient
   # @note ror_id here should be the shortened version that does not include the url
   # eg '015w2mp89' not 'https://ror.org/015w2mp89'
   def find_by_id(ror_id)
-    url = "#{base_url}/#{ror_id}"
+    url = "#{base_url}/#{ERB::Util.url_encode(ror_id.to_s)}"
 
     response = get(url)
     if response.success?
@@ -20,12 +20,14 @@ class RorApiClient
     else
       raise RorApiError, parse_error_message(response)
     end
-  rescue Faraday::Error, JSON::ParserError, URI::InvalidURIError => e
+  rescue Faraday::Error,
+         JSON::ParserError,
+         URI::InvalidURIError => e
     raise RorApiError, e.message
   end
 
   def search_by_name(name)
-    url = "#{base_url}?query=#{name}"
+    url = "#{base_url}?query=#{ERB::Util.url_encode(name.to_s)}"
 
     response = get(url)
     if response.success?
@@ -39,7 +41,9 @@ class RorApiClient
     else
       raise RorApiError, parse_error_message(response)
     end
-  rescue Faraday::Error, JSON::ParserError, URI::InvalidURIError => e
+  rescue Faraday::Error,
+         JSON::ParserError,
+         URI::InvalidURIError => e
     raise RorApiError, e.message
   end
 
