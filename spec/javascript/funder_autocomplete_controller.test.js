@@ -28,9 +28,8 @@ describe('FunderAutocompleteController', () => {
           data-target="funder-autocomplete.input"
           data-action="input->funder-autocomplete#search keydown->funder-autocomplete#handleKeydown blur->funder-autocomplete#hideResults"
         >
-        <input type="hidden" id="work_version_funder_ror_id" data-target="funder-autocomplete.rorId">
-        <input type="hidden" id="work_version_funder_name" data-target="funder-autocomplete.funderName">
         <ul id="work_version_funder_results" class="d-none" role="listbox" data-target="funder-autocomplete.results" data-action="mousedown->funder-autocomplete#select"></ul>
+        <ul id="work_version_funder_selected" data-target="funder-autocomplete.selectedList" data-action="click->funder-autocomplete#remove"></ul>
       </div>
     `
 
@@ -84,7 +83,60 @@ describe('FunderAutocompleteController', () => {
     expect(options[0].dataset.rorId).toBe('04p491231')
   })
 
-  test('sets hidden ROR ID and funder name when an option is selected', async () => {
+  test('adds selected funders with hidden inputs, deduplicates, and clears the search input', async () => {
+    globalThis.fetch.mockResolvedValue({
+      ok: true,
+      json: () => Promise.resolve([
+        { ror_id: '04p491231', name: 'Pennsylvania State University' },
+        { ror_id: '021nxhr62', name: 'National Science Foundation' }
+      ])
+    })
+
+    await connectController()
+
+    const input = document.getElementById('work_version_funder')
+    input.value = 'Penn'
+    input.dispatchEvent(new Event('input'))
+
+    jest.advanceTimersByTime(250)
+    await Promise.resolve()
+    await Promise.resolve()
+
+    const firstOption = document.querySelectorAll('[role="option"]')[0]
+    firstOption.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true }))
+
+    expect(input.value).toBe('')
+    expect(document.getElementById('work_version_funder_results').classList.contains('d-none')).toBe(true)
+
+    // Search again and select both duplicate and second funder
+    input.value = 'Nat'
+    input.dispatchEvent(new Event('input'))
+    jest.advanceTimersByTime(250)
+    await Promise.resolve()
+    await Promise.resolve()
+
+    document.querySelectorAll('[role="option"]')[0]
+      .dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true }))
+
+    input.value = 'Nat'
+    input.dispatchEvent(new Event('input'))
+    jest.advanceTimersByTime(250)
+    await Promise.resolve()
+    await Promise.resolve()
+
+    document.querySelectorAll('[role="option"]')[1]
+      .dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true }))
+
+    const selectedItems = document.querySelectorAll('.funder-autocomplete__selected-item')
+    expect(selectedItems).toHaveLength(2)
+
+    const rorIdInputs = Array.from(document.querySelectorAll('input[name="work_version[funders][][ror_id]"]'))
+    const nameInputs = Array.from(document.querySelectorAll('input[name="work_version[funders][][name]"]'))
+    expect(rorIdInputs.map((el) => el.value)).toEqual(['04p491231', '021nxhr62'])
+    expect(nameInputs.map((el) => el.value)).toEqual(['Pennsylvania State University', 'National Science Foundation'])
+  })
+
+  test('removes a selected funder when its remove button is clicked', async () => {
     globalThis.fetch.mockResolvedValue({
       ok: true,
       json: () => Promise.resolve([
@@ -102,13 +154,14 @@ describe('FunderAutocompleteController', () => {
     await Promise.resolve()
     await Promise.resolve()
 
-    const option = document.querySelector('[role="option"]')
-    option.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true }))
+    document.querySelector('[role="option"]')
+      .dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true }))
 
-    expect(input.value).toBe('Pennsylvania State University')
-    expect(document.getElementById('work_version_funder_ror_id').value).toBe('04p491231')
-    expect(document.getElementById('work_version_funder_name').value).toBe('Pennsylvania State University')
-    expect(document.getElementById('work_version_funder_results').classList.contains('d-none')).toBe(true)
+    expect(document.querySelectorAll('.funder-autocomplete__selected-item')).toHaveLength(1)
+
+    document.querySelector('.funder-autocomplete__remove').click()
+
+    expect(document.querySelectorAll('.funder-autocomplete__selected-item')).toHaveLength(0)
   })
 
   test('shows error message gracefully when the search endpoint fails', async () => {
@@ -151,22 +204,5 @@ describe('FunderAutocompleteController', () => {
     const results = document.getElementById('work_version_funder_results')
     expect(results.classList.contains('d-none')).toBe(false)
     expect(results.textContent).toContain('No matching funders found')
-  })
-
-  test('clears hidden ROR ID when the input is modified after selection', async () => {
-    await connectController()
-
-    const input = document.getElementById('work_version_funder')
-    const rorId = document.getElementById('work_version_funder_ror_id')
-    const funderName = document.getElementById('work_version_funder_name')
-
-    rorId.value = '04p491231'
-    funderName.value = 'Pennsylvania State University'
-
-    input.value = ''
-    input.dispatchEvent(new Event('input'))
-
-    expect(rorId.value).toBe('')
-    expect(funderName.value).toBe('')
   })
 })

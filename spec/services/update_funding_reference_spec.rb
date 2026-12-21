@@ -7,22 +7,48 @@ RSpec.describe UpdateFundingReference do
   let(:ror_client) { instance_double(RorApiClient) }
 
   describe '.call' do
-    context 'when the research organization already exists locally' do
+    context 'when the research organizations already exist locally' do
       let!(:organization) do
         create(:research_organization, ror_id: '015w2mp89', name: 'Existing Funder Organization')
+      end
+      let!(:second_organization) do
+        create(:research_organization, ror_id: '021nxhr62', name: 'National Science Foundation')
       end
 
       before do
         allow(ror_client).to receive(:find_by_id)
       end
 
-      it 'links the work version without calling the ROR API' do
+      it 'links multiple funders to the work version without calling the ROR API' do
         expect {
-          described_class.call(work_version:, ror_id: '015w2mp89', ror_client:)
+          described_class.call(
+            work_version:,
+            funders: [
+              { ror_id: '015w2mp89', name: 'Existing Funder Organization' },
+              { ror_id: '021nxhr62', name: 'National Science Foundation' }
+            ],
+            ror_client:
+          )
+        }.to change(FundingReference, :count).by(2)
+
+        expect(work_version.reload.research_organizations)
+          .to contain_exactly(organization, second_organization)
+        expect(ror_client).not_to have_received(:find_by_id)
+      end
+
+      it 'deduplicates funders with the same ROR ID' do
+        expect {
+          described_class.call(
+            work_version:,
+            funders: [
+              { ror_id: '015w2mp89', name: 'Existing Funder Organization' },
+              { ror_id: '015W2MP89', name: 'Existing Funder Organization' }
+            ],
+            ror_client:
+          )
         }.to change(FundingReference, :count).by(1)
 
         expect(work_version.reload.research_organizations).to contain_exactly(organization)
-        expect(ror_client).not_to have_received(:find_by_id)
       end
 
       context 'when the work version already had a different funder' do
@@ -32,15 +58,19 @@ RSpec.describe UpdateFundingReference do
           create(:funding_reference, work_version:, research_organization: old_organization)
         end
 
-        it 'replaces the previous funding reference with the new one' do
-          described_class.call(work_version:, ror_id: '015w2mp89', ror_client:)
+        it 'removes funders no longer in the list and adds new ones' do
+          described_class.call(
+            work_version:,
+            funders: [{ ror_id: '015w2mp89', name: 'Existing Funder Organization' }],
+            ror_client:
+          )
 
           expect(work_version.reload.research_organizations).to contain_exactly(organization)
         end
       end
     end
 
-    context 'when the research organization does not exist locally' do
+    context 'when a research organization does not exist locally' do
       let(:ror_result) do
         instance_double(RorApiSearchResult, ror_id: '021nxhr62', name: 'National Science Foundation')
       end
@@ -51,7 +81,11 @@ RSpec.describe UpdateFundingReference do
 
       it 'fetches the organization from ROR, creates it, and links it to the work version' do
         expect {
-          described_class.call(work_version:, ror_id: '021nxhr62', fallback_name: 'NSF', ror_client:)
+          described_class.call(
+            work_version:,
+            funders: [{ ror_id: '021nxhr62', name: 'NSF' }],
+            ror_client:
+          )
         }.to change(ResearchOrganization, :count).by(1)
           .and change(FundingReference, :count).by(1)
 
@@ -69,7 +103,11 @@ RSpec.describe UpdateFundingReference do
 
       it 'does not create a research organization or funding reference' do
         expect {
-          described_class.call(work_version:, ror_id: 'invalid12', fallback_name: 'Unknown', ror_client:)
+          described_class.call(
+            work_version:,
+            funders: [{ ror_id: 'invalid12', name: 'Unknown' }],
+            ror_client:
+          )
         }.not_to change(FundingReference, :count)
 
         expect(ResearchOrganization.find_by(ror_id: 'invalid12')).to be_nil
@@ -88,8 +126,7 @@ RSpec.describe UpdateFundingReference do
           expect {
             described_class.call(
               work_version:,
-              ror_id: '021nxhr62',
-              fallback_name: 'National Science Foundation',
+              funders: [{ ror_id: '021nxhr62', name: 'National Science Foundation' }],
               ror_client:
             )
           }.to change(ResearchOrganization, :count).by(1)
@@ -105,7 +142,11 @@ RSpec.describe UpdateFundingReference do
       context 'when no fallback name is provided' do
         it 'does not raise and does not create a funding reference' do
           expect {
-            described_class.call(work_version:, ror_id: '021nxhr62', fallback_name: '', ror_client:)
+            described_class.call(
+              work_version:,
+              funders: [{ ror_id: '021nxhr62', name: '' }],
+              ror_client:
+            )
           }.not_to change(FundingReference, :count)
 
           expect(Rails.logger).to have_received(:error).with(/Timeout/)
@@ -113,7 +154,7 @@ RSpec.describe UpdateFundingReference do
       end
     end
 
-    context 'when ror_id is blank' do
+    context 'when funders is empty' do
       let!(:organization) { create(:research_organization) }
 
       before do
@@ -122,7 +163,7 @@ RSpec.describe UpdateFundingReference do
 
       it 'removes existing funding references' do
         expect {
-          described_class.call(work_version:, ror_id: '', ror_client:)
+          described_class.call(work_version:, funders: [], ror_client:)
         }.to change(FundingReference, :count).by(-1)
 
         expect(work_version.reload.funding_references).to be_empty

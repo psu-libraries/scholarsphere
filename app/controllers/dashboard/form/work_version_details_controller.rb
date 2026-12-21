@@ -69,8 +69,6 @@ module Dashboard
                     :related_identifier,
                     :instrument_resource_type,
                     :funding_reference,
-                    :funder_ror_id,
-                    :funder_name,
                     :sub_work_type,
                     :program,
                     :degree,
@@ -82,7 +80,8 @@ module Dashboard
                     identifier: [],
                     based_near: [],
                     related_url: [],
-                    source: [])
+                    source: [],
+                    funders: [:ror_id, :name])
         end
 
         def next_page_path

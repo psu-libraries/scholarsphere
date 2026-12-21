@@ -10,7 +10,7 @@
      data-funder-autocomplete-error-message="<%= t('dashboard.form.details.funder_search.error') %>">
   <div class="has-float-label">
     <%= text_field_tag :funder_search,
-                       form.object.funder_name,
+                       nil,
                        id: 'work_version_funder',
                        class: 'form-control',
                        placeholder: t('dashboard.form.details.funder_search.placeholder'),
@@ -29,16 +29,26 @@
     <label for="work_version_funder"><%= WorkVersion.human_attribute_name(:funder) %></label>
   </div>
 
-  <%= form.hidden_field :funder_ror_id,
-                        value: form.object.funder_ror_id,
-                        data: { target: 'funder-autocomplete.rorId' } %>
-  <%= form.hidden_field :funder_name,
-                        value: form.object.funder_name,
-                        data: { target: 'funder-autocomplete.funderName' } %>
+  <%= hidden_field_tag 'work_version[funders][][ror_id]', '', id: nil %>
 
   <ul id="work_version_funder_results"
       class="funder-autocomplete__results list-unstyled d-none"
       role="listbox"
       data-target="funder-autocomplete.results"
       data-action="mousedown->funder-autocomplete#select"></ul>
+
+  <ul class="funder-autocomplete__selected list-unstyled"
+      data-target="funder-autocomplete.selectedList"
+      data-action="click->funder-autocomplete#remove">
+    <% form.object.funders.each do |funder| %>
+      <li class="funder-autocomplete__selected-item" data-ror-id="<%= funder[:ror_id] %>">
+        <span><%= funder[:name] %></span>
+        <button type="button"
+                class="funder-autocomplete__remove"
+                aria-label="Remove <%= funder[:name] %>">&times;</button>
+        <%= hidden_field_tag 'work_version[funders][][ror_id]', funder[:ror_id], id: nil %>
+        <%= hidden_field_tag 'work_version[funders][][name]', funder[:name], id: nil %>
+      </li>
+    <% end %>
+  </ul>
 </div>

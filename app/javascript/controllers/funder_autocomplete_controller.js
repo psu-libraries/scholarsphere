@@ -1,7 +1,7 @@
 import { Controller } from 'stimulus'
 
 export default class extends Controller {
-  static targets = ['input', 'rorId', 'funderName', 'results']
+  static targets = ['input', 'results', 'selectedList']
 
   connect () {
     this.debounceTimer = null
@@ -14,8 +14,6 @@ export default class extends Controller {
   }
 
   search () {
-    this.rorIdTarget.value = ''
-    this.funderNameTarget.value = ''
     this.cancelPending()
 
     const query = this.inputTarget.value.trim()
@@ -104,10 +102,52 @@ export default class extends Controller {
     if (!optionElement) return
 
     const { rorId, name } = optionElement.dataset
-    this.inputTarget.value = name
-    this.rorIdTarget.value = rorId
-    this.funderNameTarget.value = name
+    this.addFunder(rorId, name)
+    this.inputTarget.value = ''
     this.hideResults()
+  }
+
+  addFunder (rorId, name) {
+    const existing = Array.from(this.selectedListTarget.querySelectorAll('[data-ror-id]'))
+      .some((item) => item.dataset.rorId.toLowerCase() === rorId.toLowerCase())
+    if (existing) return
+
+    const item = document.createElement('li')
+    item.className = 'funder-autocomplete__selected-item'
+    item.dataset.rorId = rorId
+
+    const label = document.createElement('span')
+    label.textContent = name
+
+    const removeButton = document.createElement('button')
+    removeButton.type = 'button'
+    removeButton.className = 'funder-autocomplete__remove'
+    removeButton.setAttribute('aria-label', `Remove ${name}`)
+    removeButton.textContent = '\u00D7'
+
+    const rorIdInput = document.createElement('input')
+    rorIdInput.type = 'hidden'
+    rorIdInput.name = 'work_version[funders][][ror_id]'
+    rorIdInput.value = rorId
+
+    const nameInput = document.createElement('input')
+    nameInput.type = 'hidden'
+    nameInput.name = 'work_version[funders][][name]'
+    nameInput.value = name
+
+    item.appendChild(label)
+    item.appendChild(removeButton)
+    item.appendChild(rorIdInput)
+    item.appendChild(nameInput)
+    this.selectedListTarget.appendChild(item)
+  }
+
+  remove (event) {
+    const button = event.target.closest('.funder-autocomplete__remove')
+    if (!button) return
+
+    const item = button.closest('.funder-autocomplete__selected-item')
+    if (item) item.remove()
   }
 
   handleKeydown (event) {

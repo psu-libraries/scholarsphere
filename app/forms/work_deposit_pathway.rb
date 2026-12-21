@@ -386,35 +386,33 @@ class WorkDepositPathway
 
     module DataAndCode
       module FunderFields
-        def funder_ror_id
-          return @funder_ror_id if defined?(@funder_ror_id)
+        def funders
+          return @funders if defined?(@funders)
 
-          @funder_ror_id = work_version.research_organizations.first&.ror_id
+          @funders = work_version.research_organizations.map do |org|
+            { ror_id: org.ror_id, name: org.name }
+          end
         end
 
-        def funder_ror_id=(value)
-          @funder_ror_id_assigned = true
-          @funder_ror_id = value
-        end
+        def funders=(values)
+          @funders_assigned = true
+          @funders = Array(values).filter_map do |entry|
+            hash = entry.respond_to?(:to_h) ? entry.to_h : {}
+            ror_id = (hash[:ror_id] || hash['ror_id']).to_s.strip
+            next if ror_id.blank?
 
-        def funder_name
-          return @funder_name if defined?(@funder_name)
-
-          @funder_name = work_version.research_organizations.first&.name
-        end
-
-        def funder_name=(value)
-          @funder_name = value
+            name = (hash[:name] || hash['name']).to_s.strip
+            { ror_id: ror_id, name: name }
+          end
         end
 
         def save(context: nil)
           return false unless super
 
-          if @funder_ror_id_assigned
+          if @funders_assigned
             UpdateFundingReference.call(
               work_version: work_version,
-              ror_id: funder_ror_id,
-              fallback_name: funder_name
+              funders: funders
             )
           end
 

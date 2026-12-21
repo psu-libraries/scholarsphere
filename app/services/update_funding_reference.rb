@@ -1,47 +1,67 @@
 # frozen_string_literal: true
 
-# @abstract Syncs a single FundingReference on a WorkVersion for a given ROR ID.
-# Finds an existing ResearchOrganization locally or creates one by verifying the
-# ROR ID against the ROR API (falling back gracefully if the ROR API is unavailable).
+# @abstract Syncs FundingReferences on a WorkVersion for a list of funders.
+# Finds existing ResearchOrganizations locally or creates them by verifying
+# each ROR ID against the ROR API (falling back gracefully if the ROR API is unavailable).
 class UpdateFundingReference
-  def self.call(work_version:, ror_id:, fallback_name: nil, ror_client: RorApiClient.new)
-    new(work_version:, ror_id:, fallback_name:, ror_client:).call
+  def self.call(work_version:, funders:, ror_client: RorApiClient.new)
+    new(work_version:, funders:, ror_client:).call
   end
 
-  def initialize(work_version:, ror_id:, fallback_name: nil, ror_client: RorApiClient.new)
+  def initialize(work_version:, funders:, ror_client: RorApiClient.new)
     @work_version = work_version
-    @ror_id = ror_id.to_s.strip.presence
-    @fallback_name = fallback_name.to_s.strip.presence
+    @funders = normalize_funders(funders)
     @ror_client = ror_client
   end
 
   def call
-    if ror_id.blank?
+    if funders.empty?
       work_version.funding_references.destroy_all
       work_version.funding_references.reload
       return
     end
 
-    organization = find_or_create_organization
-    return if organization.nil?
+    organizations = funders.filter_map do |funder|
+      find_or_create_organization(funder[:ror_id], funder[:name])
+    end
 
-    work_version.funding_references.where.not(research_organization_id: organization.id).destroy_all
-    work_version.funding_references.find_or_create_by!(research_organization: organization)
+    if organizations.empty?
+      work_version.funding_references.destroy_all
+    else
+      work_version.funding_references.where.not(research_organization_id: organizations.map(&:id)).destroy_all
+      organizations.each do |organization|
+        work_version.funding_references.find_or_create_by!(research_organization: organization)
+      end
+    end
+
     work_version.funding_references.reload
   end
 
   private
 
-    attr_reader :work_version, :ror_id, :fallback_name, :ror_client
+    attr_reader :work_version, :funders, :ror_client
 
-    def find_or_create_organization
+    def normalize_funders(raw_funders)
+      seen_ror_ids = Set.new
+
+      Array(raw_funders).each_with_object([]) do |entry, result|
+        hash = entry.respond_to?(:to_h) ? entry.to_h : {}
+        ror_id = (hash[:ror_id] || hash['ror_id']).to_s.strip
+        next if ror_id.blank? || !seen_ror_ids.add?(ror_id.downcase)
+
+        name = (hash[:name] || hash['name']).to_s.strip.presence
+        result << { ror_id: ror_id, name: name }
+      end
+    end
+
+    def find_or_create_organization(ror_id, fallback_name)
       existing = ResearchOrganization.where('LOWER(ror_id) = ?', ror_id.downcase).first
       return existing if existing.present?
 
-      create_from_ror
+      create_from_ror(ror_id, fallback_name)
     end
 
-    def create_from_ror
+    def create_from_ror(ror_id, fallback_name)
       ror_result = ror_client.find_by_id(ror_id)
 
       if ror_result.nil?
