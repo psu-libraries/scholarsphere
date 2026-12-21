@@ -121,36 +121,17 @@ RSpec.describe UpdateFundingReference do
         allow(Rails.logger).to receive(:error)
       end
 
-      context 'when a fallback name is provided' do
-        it 'creates the organization using the fallback name and links it' do
-          expect {
-            described_class.call(
-              work_version:,
-              funders: [{ ror_id: '021nxhr62', name: 'National Science Foundation' }],
-              ror_client:
-            )
-          }.to change(ResearchOrganization, :count).by(1)
-            .and change(FundingReference, :count).by(1)
+      it 'logs the error without creating a research organization or funding reference' do
+        expect {
+          described_class.call(
+            work_version:,
+            funders: [{ ror_id: '021nxhr62', name: 'National Science Foundation' }],
+            ror_client:
+          )
+        }.not_to change(FundingReference, :count)
 
-          created_org = ResearchOrganization.find_by(ror_id: '021nxhr62')
-          expect(created_org.name).to eq('National Science Foundation')
-          expect(work_version.reload.research_organizations).to contain_exactly(created_org)
-          expect(Rails.logger).to have_received(:error).with(/Timeout/)
-        end
-      end
-
-      context 'when no fallback name is provided' do
-        it 'does not raise and does not create a funding reference' do
-          expect {
-            described_class.call(
-              work_version:,
-              funders: [{ ror_id: '021nxhr62', name: '' }],
-              ror_client:
-            )
-          }.not_to change(FundingReference, :count)
-
-          expect(Rails.logger).to have_received(:error).with(/Timeout/)
-        end
+        expect(ResearchOrganization.find_by(ror_id: '021nxhr62')).to be_nil
+        expect(Rails.logger).to have_received(:error).with(/Timeout/)
       end
     end
 

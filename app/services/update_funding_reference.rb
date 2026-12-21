@@ -2,7 +2,7 @@
 
 # @abstract Syncs FundingReferences on a WorkVersion for a list of funders.
 # Finds existing ResearchOrganizations locally or creates them by verifying
-# each ROR ID against the ROR API (falling back gracefully if the ROR API is unavailable).
+# each ROR ID against the ROR API.
 class UpdateFundingReference
   def self.call(work_version:, funders:, ror_client: RorApiClient.new)
     new(work_version:, funders:, ror_client:).call
@@ -22,7 +22,7 @@ class UpdateFundingReference
     end
 
     organizations = funders.filter_map do |funder|
-      find_or_create_organization(funder[:ror_id], funder[:name])
+      find_or_create_organization(funder[:ror_id])
     end
 
     if organizations.empty?
@@ -49,19 +49,18 @@ class UpdateFundingReference
         ror_id = (hash[:ror_id] || hash['ror_id']).to_s.strip
         next if ror_id.blank? || !seen_ror_ids.add?(ror_id.downcase)
 
-        name = (hash[:name] || hash['name']).to_s.strip.presence
-        result << { ror_id: ror_id, name: name }
+        result << { ror_id: ror_id }
       end
     end
 
-    def find_or_create_organization(ror_id, fallback_name)
+    def find_or_create_organization(ror_id)
       existing = ResearchOrganization.where('LOWER(ror_id) = ?', ror_id.downcase).first
       return existing if existing.present?
 
-      create_from_ror(ror_id, fallback_name)
+      create_from_ror(ror_id)
     end
 
-    def create_from_ror(ror_id, fallback_name)
+    def create_from_ror(ror_id)
       ror_result = ror_client.find_by_id(ror_id)
 
       if ror_result.nil?
@@ -74,10 +73,6 @@ class UpdateFundingReference
       end
     rescue RorApiClient::RorApiError => e
       Rails.logger.error("ROR API lookup failed for ROR ID #{ror_id}: #{e.message}")
-      return nil if fallback_name.blank?
-
-      ResearchOrganization.find_or_create_by!(ror_id: ror_id) do |org|
-        org.name = fallback_name
-      end
+      nil
     end
 end
