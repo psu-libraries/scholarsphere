@@ -15,25 +15,11 @@ class UpdateFundingReference
   end
 
   def call
-    if funders.empty?
-      work_version.funding_references.destroy_all
-      work_version.funding_references.reload
-      return
-    end
-
     organizations = funders.filter_map do |funder|
       find_or_create_organization(funder[:ror_id])
     end
 
-    if organizations.empty?
-      work_version.funding_references.destroy_all
-    else
-      work_version.funding_references.where.not(research_organization_id: organizations.map(&:id)).destroy_all
-      organizations.each do |organization|
-        work_version.funding_references.find_or_create_by!(research_organization: organization)
-      end
-    end
-
+    work_version.research_organizations = organizations
     work_version.funding_references.reload
   end
 
