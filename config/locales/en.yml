@@ -532,6 +532,8 @@ en:
           placeholder: Type at least 3 characters to search funders...
           empty: No matching funders found
           error: Unable to search funders at this time. Please try again later.
+          selected_label: Selected funders
+          remove: "Remove %{name}"
         autocomplete_form:
           autocomplete_help_text_html: You've indicated this is an open access submission with a publisher-provided DOI. Please submit that DOI here.                        
         autocomplete_required: You must complete the DOI autocomplete form before continuing.

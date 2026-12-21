@@ -5,7 +5,7 @@
 <div class="mt-1 mb-3 funder-autocomplete position-relative"
      data-controller="funder-autocomplete"
      data-funder-autocomplete-url="<%= dashboard_funder_search_path %>"
-     data-funder-autocomplete-min-length="3"
+     data-funder-autocomplete-min-length="<%= Dashboard::FunderSearchController::MIN_QUERY_LENGTH %>"
      data-funder-autocomplete-empty-message="<%= t('dashboard.form.details.funder_search.empty') %>"
      data-funder-autocomplete-error-message="<%= t('dashboard.form.details.funder_search.error') %>">
   <div class="has-float-label">
@@ -48,27 +48,15 @@
        data-target="funder-autocomplete.status"></div>
 
   <ul class="funder-autocomplete__selected list-unstyled"
-      aria-label="Selected funders"
+      aria-label="<%= t('dashboard.form.details.funder_search.selected_label') %>"
       data-target="funder-autocomplete.selectedList"
       data-action="click->funder-autocomplete#remove">
     <% form.object.funders.each do |funder| %>
-      <li class="funder-autocomplete__selected-item" data-ror-id="<%= funder[:ror_id] %>">
-        <span data-funder-label><%= funder[:name] %></span>
-        <button type="button"
-                class="funder-autocomplete__remove"
-                aria-label="Remove <%= funder[:name] %>">&times;</button>
-        <%= hidden_field_tag 'work_version[funders][][ror_id]', funder[:ror_id], id: nil %>
-        <%= hidden_field_tag 'work_version[funders][][name]', funder[:name], id: nil %>
-      </li>
+      <%= render 'dashboard/form/details/funder_chip', ror_id: funder[:ror_id], name: funder[:name] %>
     <% end %>
   </ul>
 
   <template data-target="funder-autocomplete.chipTemplate">
-    <li class="funder-autocomplete__selected-item" data-ror-id="">
-      <span data-funder-label></span>
-      <button type="button" class="funder-autocomplete__remove" aria-label="">&times;</button>
-      <input type="hidden" name="work_version[funders][][ror_id]" value="">
-      <input type="hidden" name="work_version[funders][][name]" value="">
-    </li>
+    <%= render 'dashboard/form/details/funder_chip', ror_id: '', name: '' %>
   </template>
 </div>
