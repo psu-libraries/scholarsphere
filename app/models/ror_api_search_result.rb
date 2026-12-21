@@ -9,7 +9,7 @@ class RorApiSearchResult
 
   def name
     # We will determine which name to use by looking for the name marked as 'ror_display'
-    raw_record['names'].find { |n| n['types'].include?('ror_display') }['value']
+    raw_record['names'].find { |n| n['types'].include?('ror_display') }&.dig('value')
   end
 
   def ror_id
