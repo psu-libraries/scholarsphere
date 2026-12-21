@@ -80,7 +80,8 @@ module Dashboard
                     identifier: [],
                     based_near: [],
                     related_url: [],
-                    source: [])
+                    source: [],
+                    funders: [:ror_id, :name])
         end
 
         def next_page_path

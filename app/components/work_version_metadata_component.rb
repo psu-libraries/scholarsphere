@@ -36,7 +36,8 @@ class WorkVersionMetadataComponent < BaseMetadataComponent
     :decommission_date,
     :related_identifier,
     :instrument_resource_type,
-    :funding_reference
+    :funding_reference,
+    :funder
   ].freeze
 
   MINI_ATTRIBUTES = [

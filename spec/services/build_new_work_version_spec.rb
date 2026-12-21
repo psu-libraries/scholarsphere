@@ -20,11 +20,13 @@ RSpec.describe BuildNewWorkVersion, type: :model do
   let(:initial_creation) { initial_work_version.creators.first }
   let(:creator) { initial_creation.actor }
   let(:research_organization) { create(:research_organization) }
+  let(:funder) { create(:research_organization) }
 
   before do
     initial_file_membership.update!(title: 'overridden-title.png')
     initial_creation.update!(display_name: 'My Creator Name', position: 100)
     create(:authorship_affiliation, authorship: initial_creation, research_organization: research_organization)
+    create(:funding_reference, work_version: initial_work_version, research_organization: funder)
   end
 
   describe '.call' do
@@ -58,6 +60,10 @@ RSpec.describe BuildNewWorkVersion, type: :model do
       end
     end
 
+    it 'retains the same funding references' do
+      expect(new_version.funding_references.map(&:research_organization_id)).to contain_exactly(funder.id)
+    end
+
     it "doesn't copy over the ExternalApp, if present" do
       initial_work_version.external_app = build(:external_app)
       expect(new_version.external_app).to be_nil
@@ -66,6 +72,7 @@ RSpec.describe BuildNewWorkVersion, type: :model do
     it "doesn't change the database" do
       expect { new_version }.not_to change(WorkVersion, :count)
       expect { new_version }.not_to change(FileResource, :count)
+      expect { new_version }.not_to change(FundingReference, :count)
     end
 
     context 'when persisting the new version' do
@@ -75,10 +82,12 @@ RSpec.describe BuildNewWorkVersion, type: :model do
         }.to change(WorkVersion, :count).by(1)
           .and change(FileVersionMembership, :count).by(1)
           .and change(AuthorshipAffiliation, :count).by(1)
+          .and change(FundingReference, :count).by(1)
 
         new_version.reload
         expect(new_version.file_resources).to contain_exactly(file_resource)
         expect(new_version.creators.first.research_organizations).to contain_exactly(research_organization)
+        expect(new_version.research_organizations).to contain_exactly(funder)
       end
     end
   end

@@ -50,6 +50,7 @@ Metrics/ClassLength:
 
 Rails/DynamicFindBy:
   Exclude:
+    - 'app/services/update_funding_reference.rb'
     - 'spec/models/file_resource_spec.rb'
     - 'spec/services/ror_api_client_spec.rb'
 

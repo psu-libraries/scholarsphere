@@ -1,0 +1,8 @@
+<li class="funder-autocomplete__selected-item" data-ror-id="<%= ror_id %>">
+  <span data-funder-label><%= name %></span>
+  <button type="button"
+          class="funder-autocomplete__remove"
+          aria-label="<%= name.present? ? t('dashboard.form.details.funder_search.remove', name: name) : '' %>">&times;</button>
+  <%= hidden_field_tag 'work_version[funders][][ror_id]', ror_id, id: nil %>
+  <%= hidden_field_tag 'work_version[funders][][name]', name, id: nil %>
+</li>

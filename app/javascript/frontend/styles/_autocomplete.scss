@@ -40,3 +40,93 @@
   width: 100%;
 }
 
+.funder-autocomplete {
+  &__results {
+    background-color: $white;
+    border: $input-border-width solid $input-border-color;
+    border-top: 0;
+    left: 0;
+    margin-bottom: 0;
+    max-height: 250px;
+    overflow-y: auto;
+    position: absolute;
+    right: 0;
+    z-index: 1050;
+  }
+
+  &__option {
+    border-top: 1px solid $gray-200;
+    cursor: pointer;
+    padding: $input-padding-y $input-padding-x;
+
+    &:hover,
+    &--active {
+      background-color: $gray-300;
+    }
+  }
+
+  &__message {
+    background-color: $white;
+    border: $input-border-width solid $input-border-color;
+    border-top: 0;
+    color: $text-muted;
+    left: 0;
+    padding: $input-padding-y $input-padding-x;
+    position: absolute;
+    right: 0;
+    z-index: 1050;
+
+    &--error {
+      color: $danger;
+    }
+  }
+
+  &__selected {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    margin-bottom: 0;
+    margin-top: .5rem;
+
+    &:empty {
+      margin-top: 0;
+    }
+  }
+
+  &__selected-item {
+    align-items: center;
+    background-color: $gray-200;
+    border: 1px solid $gray-400;
+    border-radius: 1rem;
+    display: inline-flex;
+    font-size: .875rem;
+    gap: .25rem;
+    padding: .15rem .35rem .15rem .65rem;
+  }
+
+  &__remove {
+    align-items: center;
+    background: transparent;
+    border: 0;
+    border-radius: 50%;
+    color: $gray-700;
+    cursor: pointer;
+    display: inline-flex;
+    font-size: 1.1rem;
+    justify-content: center;
+    line-height: 1;
+    min-height: 24px;
+    min-width: 24px;
+    padding: 0;
+
+    &:hover {
+      color: $danger;
+    }
+
+    &:focus-visible {
+      outline: 2px solid $primary;
+      outline-offset: 1px;
+    }
+  }
+}
+

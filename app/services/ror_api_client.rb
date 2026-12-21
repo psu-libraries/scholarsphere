@@ -9,7 +9,7 @@ class RorApiClient
   # @note ror_id here should be the shortened version that does not include the url
   # eg '015w2mp89' not 'https://ror.org/015w2mp89'
   def find_by_id(ror_id)
-    url = "#{base_url}/#{ror_id}"
+    url = "#{base_url}/#{ERB::Util.url_encode(ror_id.to_s)}"
 
     response = get(url)
     if response.success?
@@ -18,14 +18,14 @@ class RorApiClient
     elsif response.status == 404
       nil
     else
-      raise RorApiError, JSON.parse(response.body)['errors']
+      raise RorApiError, parse_error_message(response)
     end
-  rescue Faraday::Error => e
+  rescue Faraday::Error, JSON::ParserError => e
     raise RorApiError, e.message
   end
 
   def search_by_name(name)
-    url = "#{base_url}?query=#{name}"
+    url = "#{base_url}?query=#{ERB::Util.url_encode(name.to_s)}"
 
     response = get(url)
     if response.success?
@@ -37,9 +37,9 @@ class RorApiClient
       end
       results
     else
-      raise RorApiError, JSON.parse(response.body)['errors']
+      raise RorApiError, parse_error_message(response)
     end
-  rescue Faraday::Error => e
+  rescue Faraday::Error, JSON::ParserError => e
     raise RorApiError, e.message
   end
 
@@ -53,5 +53,11 @@ class RorApiClient
       Faraday.get(url) do |req|
         req.headers['Accept'] = 'application/json'
       end
+    end
+
+    def parse_error_message(response)
+      JSON.parse(response.body)['errors']
+    rescue JSON::ParserError
+      "ROR API returned status #{response.status}"
     end
 end

@@ -76,4 +76,52 @@ RSpec.describe WorkDepositPathway::DataAndCode::DetailsForm, type: :model do
       )
     end
   end
+
+  describe '#save' do
+    let(:work) { create(:work, work_type: Work::Types.data_and_code.first) }
+    let(:wv) { create(:work_version, :able_to_be_published, work: work) }
+
+    context 'when funders are assigned' do
+      before do
+        allow(UpdateFundingReference).to receive(:call)
+        form.funders = [
+          { ror_id: '' },
+          { ror_id: '04p491231', name: 'Pennsylvania State University' },
+          { ror_id: '021nxhr62', name: 'National Science Foundation' }
+        ]
+      end
+
+      it 'updates funding references' do
+        expect(form.save).to be true
+        expect(UpdateFundingReference).to have_received(:call).with(
+          work_version: wv,
+          ror_ids: %w[04p491231 021nxhr62]
+        )
+      end
+    end
+
+    context 'when funders are assigned and the form is invalid' do
+      before do
+        allow(UpdateFundingReference).to receive(:call)
+        form.description = nil
+        form.funders = [{ ror_id: '015w2mp89', name: 'Existing Funder Organization' }]
+      end
+
+      it 'does not update funding references' do
+        expect(form.save).to be false
+        expect(UpdateFundingReference).not_to have_received(:call)
+      end
+    end
+
+    context 'when funders are not assigned' do
+      before do
+        allow(UpdateFundingReference).to receive(:call)
+      end
+
+      it 'does not modify funding references' do
+        expect(form.save).to be true
+        expect(UpdateFundingReference).not_to have_received(:call)
+      end
+    end
+  end
 end

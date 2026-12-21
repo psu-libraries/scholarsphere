@@ -185,6 +185,7 @@ module Dashboard
                     based_near: [],
                     related_url: [],
                     source: [],
+                    funders: [:ror_id, :name],
                     creators_attributes: [
                       :id,
                       :actor_id,

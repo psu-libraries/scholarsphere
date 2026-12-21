@@ -385,7 +385,37 @@ class WorkDepositPathway
     end
 
     module DataAndCode
+      module FunderFields
+        def funders
+          @funders ||= work_version.research_organizations.map do |org|
+            { ror_id: org.ror_id, name: org.name }
+          end
+        end
+
+        def funders=(values)
+          @funders_assigned = true
+          @funders = Array(values)
+            .map { |entry| entry.to_h.symbolize_keys }
+            .select { |entry| entry[:ror_id].present? }
+        end
+
+        def save(context: nil)
+          return false unless super
+
+          if @funders_assigned
+            UpdateFundingReference.call(
+              work_version: work_version,
+              ror_ids: funders.pluck(:ror_id)
+            )
+          end
+
+          true
+        end
+      end
+
       class DetailsForm < DetailsFormBase
+        include FunderFields
+
         def self.form_fields
           WorkVersionDetails::COMMON_FIELDS.union(
             %w{
@@ -410,6 +440,8 @@ class WorkDepositPathway
       end
 
       class PublishForm < PublishFormBase
+        include FunderFields
+
         def initialize(work_version, current_user:)
           super(work_version)
           @current_user = current_user

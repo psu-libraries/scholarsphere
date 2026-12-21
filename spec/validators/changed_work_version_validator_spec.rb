@@ -63,4 +63,50 @@ RSpec.describe ChangedWorkVersionValidator, type: :validator do
       expect(new_version.errors).to be_empty
     end
   end
+
+  context 'when adding a funding reference' do
+    let(:funder) { create(:research_organization) }
+
+    before do
+      new_version.save
+      create(:funding_reference, work_version: new_version, research_organization: funder)
+      new_version.reload
+      validator.validate(new_version)
+    end
+
+    specify do
+      expect(new_version.errors).to be_empty
+    end
+  end
+
+  context 'when removing a funding reference' do
+    let(:funder) { create(:research_organization) }
+
+    before do
+      create(:funding_reference, work_version: old_version, research_organization: funder)
+      new_version.save
+      new_version.funding_references.destroy_all
+      new_version.reload
+      validator.validate(new_version)
+    end
+
+    specify do
+      expect(new_version.errors).to be_empty
+    end
+  end
+
+  context 'when funding references are identical' do
+    let(:funder) { create(:research_organization) }
+
+    before do
+      create(:funding_reference, work_version: old_version, research_organization: funder)
+      new_version.save
+      new_version.reload
+      validator.validate(new_version)
+    end
+
+    specify do
+      expect(new_version.errors.full_messages).to include('Work version is the same as the previous version')
+    end
+  end
 end
