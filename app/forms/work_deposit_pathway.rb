@@ -387,23 +387,16 @@ class WorkDepositPathway
     module DataAndCode
       module FunderFields
         def funders
-          return @funders if defined?(@funders)
-
-          @funders = work_version.research_organizations.map do |org|
+          @funders ||= work_version.research_organizations.map do |org|
             { ror_id: org.ror_id, name: org.name }
           end
         end
 
         def funders=(values)
           @funders_assigned = true
-          @funders = Array(values).filter_map do |entry|
-            hash = entry.respond_to?(:to_h) ? entry.to_h : {}
-            ror_id = (hash[:ror_id] || hash['ror_id']).to_s.strip
-            next if ror_id.blank?
-
-            name = (hash[:name] || hash['name']).to_s.strip
-            { ror_id: ror_id, name: name }
-          end
+          @funders = Array(values)
+            .map { |entry| entry.to_h.symbolize_keys }
+            .select { |entry| entry[:ror_id].present? }
         end
 
         def save(context: nil)
