@@ -91,12 +91,25 @@ RSpec.describe WorkDepositPathway::DataAndCode::DetailsForm, type: :model do
         ]
       end
 
-      it 'updates funding references after saving' do
+      it 'updates funding references' do
         expect(form.save).to be true
         expect(UpdateFundingReference).to have_received(:call).with(
           work_version: wv,
           ror_ids: %w[04p491231 021nxhr62]
         )
+      end
+    end
+
+    context 'when funders are assigned and the form is invalid' do
+      before do
+        allow(UpdateFundingReference).to receive(:call)
+        form.description = nil
+        form.funders = [{ ror_id: '015w2mp89', name: 'Existing Funder Organization' }]
+      end
+
+      it 'does not update funding references' do
+        expect(form.save).to be false
+        expect(UpdateFundingReference).not_to have_received(:call)
       end
     end
 
