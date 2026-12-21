@@ -34,15 +34,26 @@
   <ul id="work_version_funder_results"
       class="funder-autocomplete__results list-unstyled d-none"
       role="listbox"
+      aria-label="<%= WorkVersion.human_attribute_name(:funder) %>"
       data-target="funder-autocomplete.results"
       data-action="mousedown->funder-autocomplete#select"></ul>
 
+  <div class="funder-autocomplete__message d-none"
+       data-target="funder-autocomplete.message"></div>
+
+  <div class="visually-hidden"
+       role="status"
+       aria-live="polite"
+       aria-atomic="true"
+       data-target="funder-autocomplete.status"></div>
+
   <ul class="funder-autocomplete__selected list-unstyled"
+      aria-label="Selected funders"
       data-target="funder-autocomplete.selectedList"
       data-action="click->funder-autocomplete#remove">
     <% form.object.funders.each do |funder| %>
       <li class="funder-autocomplete__selected-item" data-ror-id="<%= funder[:ror_id] %>">
-        <span><%= funder[:name] %></span>
+        <span data-funder-label><%= funder[:name] %></span>
         <button type="button"
                 class="funder-autocomplete__remove"
                 aria-label="Remove <%= funder[:name] %>">&times;</button>
@@ -51,4 +62,13 @@
       </li>
     <% end %>
   </ul>
+
+  <template data-target="funder-autocomplete.chipTemplate">
+    <li class="funder-autocomplete__selected-item" data-ror-id="">
+      <span data-funder-label></span>
+      <button type="button" class="funder-autocomplete__remove" aria-label="">&times;</button>
+      <input type="hidden" name="work_version[funders][][ror_id]" value="">
+      <input type="hidden" name="work_version[funders][][name]" value="">
+    </li>
+  </template>
 </div>

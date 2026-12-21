@@ -66,9 +66,15 @@
   }
 
   &__message {
-    border-top: 1px solid $gray-200;
+    background-color: $white;
+    border: $input-border-width solid $input-border-color;
+    border-top: 0;
     color: $text-muted;
+    left: 0;
     padding: $input-padding-y $input-padding-x;
+    position: absolute;
+    right: 0;
+    z-index: 1050;
 
     &--error {
       color: $danger;
@@ -94,21 +100,32 @@
     border-radius: 1rem;
     display: inline-flex;
     font-size: .875rem;
-    gap: .35rem;
-    padding: .25rem .65rem;
+    gap: .25rem;
+    padding: .15rem .35rem .15rem .65rem;
   }
 
   &__remove {
+    align-items: center;
     background: transparent;
     border: 0;
+    border-radius: 50%;
     color: $gray-700;
     cursor: pointer;
+    display: inline-flex;
     font-size: 1.1rem;
+    justify-content: center;
     line-height: 1;
+    min-height: 24px;
+    min-width: 24px;
     padding: 0;
 
     &:hover {
       color: $danger;
+    }
+
+    &:focus-visible {
+      outline: 2px solid $primary;
+      outline-offset: 1px;
     }
   }
 }

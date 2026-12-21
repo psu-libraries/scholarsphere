@@ -1,7 +1,7 @@
 import { Controller } from 'stimulus'
 
 export default class extends Controller {
-  static targets = ['input', 'results', 'selectedList']
+  static targets = ['input', 'results', 'message', 'status', 'selectedList', 'chipTemplate']
 
   connect () {
     this.debounceTimer = null
@@ -56,6 +56,8 @@ export default class extends Controller {
   renderFunders (funders) {
     this.resultsTarget.innerHTML = ''
     this.activeIndex = -1
+    this.inputTarget.removeAttribute('aria-activedescendant')
+    this.hideMessage()
 
     if (!Array.isArray(funders) || funders.length === 0) {
       this.renderMessage(this.emptyMessage, 'funder-autocomplete__message--empty')
@@ -64,30 +66,32 @@ export default class extends Controller {
 
     funders.forEach((funder, index) => {
       const item = document.createElement('li')
+      item.id = `${this.inputTarget.id}_option_${index}`
       item.setAttribute('role', 'option')
       item.setAttribute('aria-selected', 'false')
       item.className = 'funder-autocomplete__option'
       item.dataset.rorId = funder.ror_id
       item.dataset.name = funder.name
-      item.dataset.index = index
       item.textContent = funder.name
       this.resultsTarget.appendChild(item)
     })
 
     this.showResults()
+    this.announce(`${funders.length} ${funders.length === 1 ? 'funder' : 'funders'} available. Use arrow keys to navigate.`)
   }
 
   renderMessage (message, modifierClass) {
-    this.resultsTarget.innerHTML = ''
-    this.activeIndex = -1
+    this.hideResults()
+    this.messageTarget.className = `funder-autocomplete__message ${modifierClass}`
+    this.messageTarget.textContent = message
+    this.announce(message)
+  }
 
-    const item = document.createElement('li')
-    item.className = `funder-autocomplete__message ${modifierClass}`
-    item.setAttribute('role', 'status')
-    item.textContent = message
-    this.resultsTarget.appendChild(item)
+  hideMessage () {
+    if (!this.hasMessageTarget) return
 
-    this.showResults()
+    this.messageTarget.className = 'funder-autocomplete__message d-none'
+    this.messageTarget.textContent = ''
   }
 
   select (event) {
@@ -105,6 +109,7 @@ export default class extends Controller {
     this.addFunder(rorId, name)
     this.inputTarget.value = ''
     this.hideResults()
+    this.hideMessage()
   }
 
   addFunder (rorId, name) {
@@ -112,34 +117,15 @@ export default class extends Controller {
       .some((item) => item.dataset.rorId.toLowerCase() === rorId.toLowerCase())
     if (existing) return
 
-    const item = document.createElement('li')
-    item.className = 'funder-autocomplete__selected-item'
+    const fragment = this.chipTemplateTarget.content.cloneNode(true)
+    const item = fragment.querySelector('.funder-autocomplete__selected-item')
     item.dataset.rorId = rorId
-
-    const label = document.createElement('span')
-    label.textContent = name
-
-    const removeButton = document.createElement('button')
-    removeButton.type = 'button'
-    removeButton.className = 'funder-autocomplete__remove'
-    removeButton.setAttribute('aria-label', `Remove ${name}`)
-    removeButton.textContent = '\u00D7'
-
-    const rorIdInput = document.createElement('input')
-    rorIdInput.type = 'hidden'
-    rorIdInput.name = 'work_version[funders][][ror_id]'
-    rorIdInput.value = rorId
-
-    const nameInput = document.createElement('input')
-    nameInput.type = 'hidden'
-    nameInput.name = 'work_version[funders][][name]'
-    nameInput.value = name
-
-    item.appendChild(label)
-    item.appendChild(removeButton)
-    item.appendChild(rorIdInput)
-    item.appendChild(nameInput)
-    this.selectedListTarget.appendChild(item)
+    item.querySelector('[data-funder-label]').textContent = name
+    item.querySelector('.funder-autocomplete__remove').setAttribute('aria-label', `Remove ${name}`)
+    item.querySelector('input[name="work_version[funders][][ror_id]"]').value = rorId
+    item.querySelector('input[name="work_version[funders][][name]"]').value = name
+    this.selectedListTarget.appendChild(fragment)
+    this.announce(`Added ${name}`)
   }
 
   remove (event) {
@@ -147,7 +133,17 @@ export default class extends Controller {
     if (!button) return
 
     const item = button.closest('.funder-autocomplete__selected-item')
-    if (item) item.remove()
+    if (!item) return
+
+    const name = item.querySelector('[data-funder-label]')?.textContent
+    const nextFocusTarget =
+      item.nextElementSibling?.querySelector('.funder-autocomplete__remove') ||
+      item.previousElementSibling?.querySelector('.funder-autocomplete__remove') ||
+      this.inputTarget
+
+    item.remove()
+    nextFocusTarget.focus()
+    if (name) this.announce(`Removed ${name}`)
   }
 
   handleKeydown (event) {
@@ -177,6 +173,12 @@ export default class extends Controller {
       option.setAttribute('aria-selected', isActive ? 'true' : 'false')
     })
     this.activeIndex = index
+
+    if (options[index]) {
+      this.inputTarget.setAttribute('aria-activedescendant', options[index].id)
+    } else {
+      this.inputTarget.removeAttribute('aria-activedescendant')
+    }
   }
 
   showResults () {
@@ -189,6 +191,15 @@ export default class extends Controller {
     this.resultsTarget.innerHTML = ''
     this.activeIndex = -1
     this.inputTarget.setAttribute('aria-expanded', 'false')
+    this.inputTarget.removeAttribute('aria-activedescendant')
+    this.hideMessage()
+  }
+
+  announce (text) {
+    if (!this.hasStatusTarget) return
+
+    this.statusTarget.textContent = ''
+    this.statusTarget.textContent = text
   }
 
   cancelPending () {

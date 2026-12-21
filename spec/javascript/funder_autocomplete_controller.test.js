@@ -29,7 +29,17 @@ describe('FunderAutocompleteController', () => {
           data-action="input->funder-autocomplete#search keydown->funder-autocomplete#handleKeydown blur->funder-autocomplete#hideResults"
         >
         <ul id="work_version_funder_results" class="d-none" role="listbox" data-target="funder-autocomplete.results" data-action="mousedown->funder-autocomplete#select"></ul>
+        <div id="work_version_funder_message" class="funder-autocomplete__message d-none" data-target="funder-autocomplete.message"></div>
+        <div id="work_version_funder_status" class="visually-hidden" role="status" aria-live="polite" aria-atomic="true" data-target="funder-autocomplete.status"></div>
         <ul id="work_version_funder_selected" data-target="funder-autocomplete.selectedList" data-action="click->funder-autocomplete#remove"></ul>
+        <template data-target="funder-autocomplete.chipTemplate">
+          <li class="funder-autocomplete__selected-item" data-ror-id="">
+            <span data-funder-label></span>
+            <button type="button" class="funder-autocomplete__remove" aria-label="">&times;</button>
+            <input type="hidden" name="work_version[funders][][ror_id]" value="">
+            <input type="hidden" name="work_version[funders][][name]" value="">
+          </li>
+        </template>
       </div>
     `
 
@@ -162,6 +172,36 @@ describe('FunderAutocompleteController', () => {
     document.querySelector('.funder-autocomplete__remove').click()
 
     expect(document.querySelectorAll('.funder-autocomplete__selected-item')).toHaveLength(0)
+    expect(document.activeElement).toBe(input)
+    expect(document.getElementById('work_version_funder_status').textContent).toBe('Removed Pennsylvania State University')
+  })
+
+  test('updates aria-activedescendant during keyboard navigation and selects on Enter', async () => {
+    globalThis.fetch.mockResolvedValue({
+      ok: true,
+      json: () => Promise.resolve([
+        { ror_id: '04p491231', name: 'Pennsylvania State University' },
+        { ror_id: '021nxhr62', name: 'National Science Foundation' }
+      ])
+    })
+
+    await connectController()
+
+    const input = document.getElementById('work_version_funder')
+    input.value = 'Pen'
+    input.dispatchEvent(new Event('input'))
+
+    jest.advanceTimersByTime(250)
+    await Promise.resolve()
+    await Promise.resolve()
+
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true }))
+    expect(input.getAttribute('aria-activedescendant')).toBe('work_version_funder_option_0')
+
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }))
+    expect(input.getAttribute('aria-activedescendant')).toBeNull()
+    expect(document.querySelectorAll('.funder-autocomplete__selected-item')).toHaveLength(1)
+    expect(document.getElementById('work_version_funder_status').textContent).toBe('Added Pennsylvania State University')
   })
 
   test('shows error message gracefully when the search endpoint fails', async () => {
@@ -180,9 +220,10 @@ describe('FunderAutocompleteController', () => {
     await Promise.resolve()
     await Promise.resolve()
 
-    const results = document.getElementById('work_version_funder_results')
-    expect(results.classList.contains('d-none')).toBe(false)
-    expect(results.textContent).toContain('Unable to search funders')
+    const message = document.getElementById('work_version_funder_message')
+    expect(message.classList.contains('d-none')).toBe(false)
+    expect(message.textContent).toContain('Unable to search funders')
+    expect(document.getElementById('work_version_funder_status').textContent).toContain('Unable to search funders')
   })
 
   test('shows empty message when no funders match', async () => {
@@ -201,8 +242,9 @@ describe('FunderAutocompleteController', () => {
     await Promise.resolve()
     await Promise.resolve()
 
-    const results = document.getElementById('work_version_funder_results')
-    expect(results.classList.contains('d-none')).toBe(false)
-    expect(results.textContent).toContain('No matching funders found')
+    const message = document.getElementById('work_version_funder_message')
+    expect(message.classList.contains('d-none')).toBe(false)
+    expect(message.textContent).toContain('No matching funders found')
+    expect(document.getElementById('work_version_funder_status').textContent).toContain('No matching funders found')
   })
 })
