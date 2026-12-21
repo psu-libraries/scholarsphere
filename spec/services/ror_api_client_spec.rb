@@ -43,6 +43,42 @@ RSpec.describe RorApiClient do
         expect { client.find_by_id(valid_id) }
           .to raise_error RorApiClient::RorApiError, 'Whoa nelly'
       end
+
+      context 'when the error response body is not valid JSON' do
+        let(:failed_response) do
+          instance_double(
+            Faraday::Response,
+            success?: false,
+            status: 503,
+            body: '<html>Service Unavailable</html>'
+          )
+        end
+
+        it 'throws an error with the HTTP status' do
+          expect { client.find_by_id(valid_id) }
+            .to raise_error RorApiClient::RorApiError, 'ROR API returned status 503'
+        end
+      end
+    end
+
+    context 'when a successful response body is not valid JSON' do
+      let(:invalid_json_response) do
+        instance_double(
+          Faraday::Response,
+          success?: true,
+          status: 200,
+          body: 'not json'
+        )
+      end
+
+      before do
+        allow(Faraday).to receive(:get).and_return(invalid_json_response)
+      end
+
+      it 'throws a RorApiError' do
+        expect { client.find_by_id(valid_id) }
+          .to raise_error RorApiClient::RorApiError
+      end
     end
 
     context 'when there is a connection issue' do
@@ -83,6 +119,63 @@ RSpec.describe RorApiClient do
       it 'throws an error' do
         expect { client.search_by_name(valid_name) }
           .to raise_error RorApiClient::RorApiError, 'Whoa nelly'
+      end
+
+      context 'when the error response body is not valid JSON' do
+        let(:failed_response) do
+          instance_double(
+            Faraday::Response,
+            success?: false,
+            status: 502,
+            body: 'Bad Gateway'
+          )
+        end
+
+        it 'throws an error with the HTTP status' do
+          expect { client.search_by_name(valid_name) }
+            .to raise_error RorApiClient::RorApiError, 'ROR API returned status 502'
+        end
+      end
+    end
+
+    context 'when a successful response body is not valid JSON' do
+      let(:invalid_json_response) do
+        instance_double(
+          Faraday::Response,
+          success?: true,
+          status: 200,
+          body: 'not json'
+        )
+      end
+
+      before do
+        allow(Faraday).to receive(:get).and_return(invalid_json_response)
+      end
+
+      it 'throws a RorApiError' do
+        expect { client.search_by_name(valid_name) }
+          .to raise_error RorApiClient::RorApiError
+      end
+    end
+
+    context 'when the query contains special URL characters' do
+      let(:ok_response) do
+        instance_double(
+          Faraday::Response,
+          success?: true,
+          status: 200,
+          body: '{ "items": [] }'
+        )
+      end
+
+      before do
+        allow(Faraday).to receive(:get).and_return(ok_response)
+      end
+
+      it 'URL-encodes the query parameter' do
+        client.search_by_name('AT&T Labs')
+        expect(Faraday).to have_received(:get)
+          .with('https://api.ror.org/v2/organizations?query=AT%26T%20Labs')
       end
     end
 
