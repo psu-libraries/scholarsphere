@@ -20,9 +20,7 @@ class RorApiClient
     else
       raise RorApiError, parse_error_message(response)
     end
-  rescue Faraday::Error,
-         JSON::ParserError,
-         URI::InvalidURIError => e
+  rescue Faraday::Error, JSON::ParserError => e
     raise RorApiError, e.message
   end
 
@@ -41,9 +39,7 @@ class RorApiClient
     else
       raise RorApiError, parse_error_message(response)
     end
-  rescue Faraday::Error,
-         JSON::ParserError,
-         URI::InvalidURIError => e
+  rescue Faraday::Error, JSON::ParserError => e
     raise RorApiError, e.message
   end
 
